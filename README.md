@@ -9,7 +9,7 @@
 
 ## At a glance
 
-CookieSweep is a userscript by [nik-ant](https://github.com/nik-ant) that looks for known cookie rejection buttons and clicks them automatically. Optional visual hiding is disabled by default.
+CookieSweep is a userscript that looks for known cookie rejection buttons and clicks them automatically. Optional visual hiding is disabled by default.
 
 - **Reject optional cookies:** use known rejection selectors and exact button labels inside recognized consent containers.
 - **Recognize six languages:** English, German, Russian, French, Spanish, and Italian.
@@ -17,7 +17,7 @@ CookieSweep is a userscript by [nik-ant](https://github.com/nik-ant) that looks 
 - **Control each site:** exclude individual hostnames through the Tampermonkey menu.
 - **Keep your preferences:** save enabled state, visual fallback, debugging, and exclusions between browser sessions.
 
-Version **2.0.3** is a prototype. Compatibility with live websites has not yet been verified.
+Compatibility varies by website. See [Consent behavior](docs/CONSENT_BEHAVIOR.md) for known limitations.
 
 ## Quick start
 
@@ -35,7 +35,7 @@ See [Usage](docs/USAGE.md) for settings, installation details, and troubleshooti
 
 ## Updates
 
-Install version **2.0.3** or later once to configure automatic updates from this public repository. Enable update checks in Tampermonkey; subsequent releases are detected according to its update schedule. A push alone does not immediately update every installed copy. See [Automatic updates](docs/USAGE.md#automatic-updates).
+Enable automatic updates in Tampermonkey to receive new releases. See [Automatic updates](docs/USAGE.md#automatic-updates) for details.
 
 ## Behavior
 

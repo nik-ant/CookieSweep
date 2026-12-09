@@ -36,16 +36,25 @@ Open Tampermonkey's menu on the current page:
 - **CookieSweep: ON / OFF** toggles processing globally.
 - **Visual fallback: ON / OFF** toggles visual hiding of recognized banners. Off by default. Hiding is separate from rejecting consent.
 - **Debug: ON / OFF** toggles messages prefixed with `[CookieSweep]` in the browser's developer console.
+- **Diagnostics / Why is the banner still here?** shows detected platforms, visible containers, matching problems, scan counts, and recent action outcomes in a dialog.
 - **Exclude / Include hostname** toggles processing for the exact current hostname.
 - **Clear excluded websites** removes all saved hostname exclusions.
 
-Each command saves settings and reloads the current page. Settings persist between browser sessions. An exclusion for `example.com` does not exclude `www.example.com` or other subdomains. A frame uses its own hostname and checks that hostname against the same saved exclusions. A top-level page exclusion therefore does not automatically exclude frames hosted on other domains.
+Settings commands save preferences and reload the current page. Diagnostics only inspects the current page and displays a report; it does not reload, click consent controls, or upload data. Settings persist between browser sessions. An exclusion for `example.com` does not exclude `www.example.com` or other subdomains. A frame uses its own hostname and checks that hostname against the same saved exclusions. A top-level page exclusion therefore does not automatically exclude frames hosted on other domains.
 
 Menu commands appear only in the top-level page. Reload other open tabs after changing settings to make them use the new values.
 
+## Diagnostics
+
+Open **Diagnostics / Why is the banner still here?** from Tampermonkey on the affected website. This performs an on-demand inspection of the currently observed document and its discovered open shadow roots. It reports recognized platforms, missing rejection labels, disabled controls or exhausted retries, and recent outcomes. A shadow root not yet discovered cannot appear in the report.
+
+Recent actions distinguish a rejection click from a disappearing banner or control, an element that remains visible after a click, a failed click, and visual hiding. Disappearance does not prove that the site saved a refusal. Navigation to another document starts a new report.
+
+The report keeps at most 20 recent outcomes in memory and shows the latest five. It includes the hostname, recognized rejection phrases, counters, and statuses; it does not include full page text, query strings, cookies, or stored consent values. The report is not uploaded or saved between page loads. Top-level diagnostics do not aggregate separate frame instances.
+
 ## Troubleshooting
 
-If a banner stays visible, check that the script is enabled, the hostname is not excluded, and Tampermonkey is allowed to run on the page. Enable debug logging and reload to see whether CookieSweep finds a rejection control.
+If a banner stays visible, check that the script is enabled, the hostname is not excluded, and Tampermonkey is allowed to run on the page. Open diagnostics to inspect the current state. Enable debug logging and reload if you need more detail in the developer console.
 
 Some sites use unsupported containers, closed shadow roots, or multi-step consent dialogs. CookieSweep does not navigate those dialogs. A selector may also stop working when a consent platform changes its markup.
 

@@ -2,11 +2,11 @@
 
 ## Rejection rules
 
-CookieSweep first checks known rejection selectors. It then checks exact rejection labels inside recognized consent containers and visible cookie dialogs. Text matching checks visible text, aria-label, aria-labelledby, input values, and titles independently, so a long accessible description cannot mask a recognizable visible label. Labels are normalized for case, Unicode form, whitespace, and trailing periods or exclamation marks. The supported label list includes English, German, Russian, French, Spanish, and Italian.
+CookieSweep first checks known rejection selectors. It then checks exact rejection labels inside recognized consent containers and visible cookie dialogs. Text matching checks visible text, aria-label, aria-labelledby, input values, and titles independently, so a long accessible description cannot mask a recognizable visible label. Labels are normalized for case, Unicode form, whitespace, and trailing periods or exclamation marks. The supported label list covers [20 languages](LANGUAGES.md). Matching remains exact; adding a language does not guarantee every phrasing or consent platform in that language.
 
 Multilingual labels in the source code are website-matching data. They are intentionally retained even though project documentation, comments, and menu commands are in English.
 
-Controls must be visible, enabled, and outside an inert ancestor. Each control can be clicked at most twice, with at least three seconds between attempts. These checks reduce repeated clicks; they do not prove that the website saved a refusal.
+Controls must be visible, enabled, and outside an inert ancestor. Each control can be clicked at most twice, with at least three seconds between attempts. These checks reduce repeated clicks; they do not prove that the website saved a refusal. After clicking, CookieSweep checks whether the banner or control disappears. If the control remains visible after three seconds, another attempt may be scheduled within the same two-click limit. The result is recorded in diagnostics, without reading consent cookies.
 
 ## Additional cookie dialogs
 
@@ -30,15 +30,19 @@ Selector references: [uBlock Origin's Google consent rules](https://github.com/u
 
 ## Dynamic content and frames
 
-MutationObserver schedules scans after relevant DOM changes, with a minimum interval of approximately 500 milliseconds. An additional scan runs every five seconds to discover open shadow roots attached after their host elements were inserted. Visible recognized banners trigger short-lived retry scans.
+MutationObserver queues changed subtrees and their nearest consent containers instead of scanning the entire document after each mutation. Scan starts are throttled to approximately 500 milliseconds. Large bursts of queued scopes are collapsed into one document scan. Visible containers receive short-lived retry scans.
 
-Open shadow roots are observed separately, and observers for detached roots are disconnected. After a page returns from the browser back-forward cache, monitoring resumes without a forced reload. Returning to a visible tab schedules another scan.
+Late-attached shadow roots need a fallback search because attaching a shadow root does not itself produce a normal child-list mutation. The fallback runs after 5, 10, 20, and 40 seconds, then at intervals of 60 seconds. It starts again when the page becomes visible. Full document scans can also occur during banner retries or large mutation bursts; this is not a promise of zero full-page scans.
 
-Open shadow roots are observed separately. Closed shadow roots are inaccessible. Tampermonkey may run the script independently in matching frames, depending on browser permissions and frame restrictions. The parent script never reads cross-origin frame documents.
+In hidden tabs, timers stop and observers disconnect. Returning to a visible tab or restoring a page from the back-forward cache reconnects observers and queues a fresh scan without forcing a reload. Observers for detached shadow roots are removed. Shadow discovery for ordinary mutations walks the changed subtree, including a newly inserted host itself.
+
+Closed shadow roots are inaccessible. Tampermonkey may run the script independently in matching frames, depending on browser permissions and frame restrictions. The parent script never reads cross-origin frame documents.
 
 ## Visual fallback
 
 Visual fallback is disabled by default. When enabled, it hides a recognized banner that has been observed for at least six seconds if no rejection control was clicked in that root during the current scan. It changes the container's display style; it does not set consent preferences or verify a previous rejection.
+
+Diagnostics distinguishes visual hiding from a rejection click or a disappearing control. Even a disappearing banner is reported with refusal unverified.
 
 Arbitrary overlays and page scroll locks remain unchanged. Reload the page with visual fallback disabled if you need to interact with a hidden banner.
 

@@ -12,8 +12,9 @@
 CookieSweep is a userscript that looks for known cookie rejection buttons and clicks them automatically. Optional visual hiding is disabled by default.
 
 - **Reject optional cookies:** use known rejection selectors and exact button labels inside recognized banners and cookie dialogs.
-- **Recognize six languages:** English, German, Russian, French, Spanish, and Italian.
-- **Handle dynamic pages:** observe DOM changes and scan open shadow roots.
+- **Recognize 20 languages:** including English, German, Ukrainian, Polish, Dutch, Portuguese, and Turkish. See [Languages](docs/LANGUAGES.md).
+- **Handle dynamic pages:** inspect changed subtrees, discover open shadow roots, and pause in hidden tabs.
+- **Understand missed banners:** open diagnostics to inspect recognized platforms, blocked controls, and recent outcomes.
 - **Control each site:** exclude individual hostnames through the Tampermonkey menu.
 - **Keep your preferences:** save enabled state, visual fallback, debugging, and exclusions between browser sessions.
 
@@ -61,3 +62,4 @@ This checks syntax only; it does not verify behavior on websites.
 
 - [Usage](docs/USAGE.md) — installation, menu settings, and troubleshooting.
 - [Consent behavior](docs/CONSENT_BEHAVIOR.md) — rejection rules, dynamic content, frames, and limitations.
+- [Languages](docs/LANGUAGES.md) — supported rejection labels in 20 languages.

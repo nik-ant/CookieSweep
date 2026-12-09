@@ -11,7 +11,7 @@
 
 CookieSweep is a userscript that looks for known cookie rejection buttons and clicks them automatically. Optional visual hiding is disabled by default.
 
-- **Reject optional cookies:** use known rejection selectors and exact button labels inside recognized consent containers.
+- **Reject optional cookies:** use known rejection selectors and exact button labels inside recognized banners and cookie dialogs.
 - **Recognize six languages:** English, German, Russian, French, Spanish, and Italian.
 - **Handle dynamic pages:** observe DOM changes and scan open shadow roots.
 - **Control each site:** exclude individual hostnames through the Tampermonkey menu.
@@ -39,9 +39,9 @@ Enable automatic updates in Tampermonkey to receive new releases. See [Automatic
 
 ## Behavior
 
-The script includes selectors for OneTrust, Cookiebot, Didomi, Complianz, Usercentrics, TrustArc, Osano, and tarteaucitron, plus generic banner patterns. A selector does not guarantee compatibility with every version or configuration of a consent platform.
+The script includes selectors for OneTrust, Cookiebot, Didomi, Complianz, Usercentrics, TrustArc, Osano, tarteaucitron, iubenda, and necessary-only CookieConsent controls, plus generic banner patterns. Site-specific rules cover Google Search, YouTube, and Bahn. A selector does not guarantee compatibility with every version or configuration of a consent platform.
 
-Known rejection selectors are checked first. Text matching uses exact labels inside recognized banner containers. CookieSweep never intentionally clicks an acceptance button. Matching frames run their own script instance when Tampermonkey permits it.
+Known rejection selectors are checked first. Text matching checks both visible text and accessible labels inside recognized banners and cookie dialogs. CookieSweep never intentionally clicks an acceptance button. Matching frames run their own script instance when Tampermonkey permits it.
 
 Visual fallback can hide a recognized banner after six seconds if no rejection button was clicked during that scan. **Hiding a banner does not confirm that cookies were rejected.** CookieSweep does not block tracker requests, delete existing cookies, or send a Global Privacy Control signal.
 

@@ -8,6 +8,12 @@ Multilingual labels in the source code are website-matching data. They are inten
 
 Controls must be visible, enabled, and outside an inert ancestor. Each control can be clicked at most twice, with at least three seconds between attempts. These checks reduce repeated clicks; they do not prove that the website saved a refusal.
 
+## Google Search
+
+Version 2.0.1 adds rules for `google.com`, `www.google.com`, `google.de`, `www.google.de`, `consent.google.com`, and `consent.google.de`. It checks Search's `button#W0wltc` and, on standalone consent hosts, `form[action] button[jsname="tWT92d"]`. Exact rejection labels provide a fallback inside Google dialogs or the standalone consent page. Other regional Google domains are not covered by these site-specific rules.
+
+Selector references: [uBlock Origin's Google consent rules](https://github.com/uBlockOrigin/uAssets/blob/master/filters/annoyances-cookies.txt). These rules do not change cookies directly or hide Google's consent page. A successful click must be handled by Google itself. Behavior on iOS and iPadOS still requires device testing.
+
 ## Dynamic content and frames
 
 MutationObserver schedules scans after relevant DOM changes, with a minimum interval of approximately 500 milliseconds. An additional scan runs every five seconds to discover open shadow roots attached after their host elements were inserted. Visible recognized banners trigger short-lived retry scans.

@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="assets/icon.svg" width="80" height="80" alt="CookieSweep icon">
   <h1>CookieSweep</h1>
   <p>Automatically reject optional cookies and handle recognized consent banners with Tampermonkey.</p>
   <p><a href="#quick-start">Quick start</a> · <a href="#behavior">Behavior</a> · <a href="#documentation">Documentation</a></p>
@@ -16,7 +17,7 @@ CookieSweep is a userscript by [nik-ant](https://github.com/nik-ant) that looks 
 - **Control each site:** exclude individual hostnames through the Tampermonkey menu.
 - **Keep your preferences:** save enabled state, visual fallback, debugging, and exclusions between browser sessions.
 
-Version **2.0.0** is a prototype. Compatibility with live websites has not yet been verified.
+Version **2.0.1** is a prototype. Compatibility with live websites has not yet been verified.
 
 ## Quick start
 
@@ -27,6 +28,8 @@ Requires a browser with Tampermonkey installed and permitted to run on the targe
 3. Reload a website with a cookie banner. CookieSweep will try to click a recognized rejection button.
 
 Use the Tampermonkey menu to disable CookieSweep, exclude the current website, enable debug logging, or turn on visual fallback.
+
+On iPhone and iPad, enable the Tampermonkey Safari extension and allow it on the target website. See [iPhone and iPad](docs/USAGE.md#iphone-and-ipad).
 
 See [Usage](docs/USAGE.md) for settings, installation details, and troubleshooting.
 

@@ -17,7 +17,7 @@ CookieSweep is a userscript by [nik-ant](https://github.com/nik-ant) that looks 
 - **Control each site:** exclude individual hostnames through the Tampermonkey menu.
 - **Keep your preferences:** save enabled state, visual fallback, debugging, and exclusions between browser sessions.
 
-Version **2.0.1** is a prototype. Compatibility with live websites has not yet been verified.
+Version **2.0.2** is a prototype. Compatibility with live websites has not yet been verified.
 
 ## Quick start
 

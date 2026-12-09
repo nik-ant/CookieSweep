@@ -13,9 +13,21 @@ The script matches HTTP and HTTPS pages. It uses Tampermonkey's storage and menu
 
 Use Tampermonkey in Safari. Enable its Safari extension in device settings and allow access to the website you want it to process. Ensure CookieSweep is installed and enabled in Tampermonkey, then reload the page.
 
-This repository is private. A raw GitHub installation link may not work through an extension without GitHub authentication. If needed, copy the complete `cookiesweep.user.js` contents from an authenticated GitHub session into Tampermonkey's script editor and save. For an existing installation, replace the old script contents with version 2.0.2; a repository push alone does not update a manually installed copy.
+This repository is public. Open the [installation link](https://raw.githubusercontent.com/nik-ant/CookieSweep/main/cookiesweep.user.js) in Safari and install or update CookieSweep in Tampermonkey. If the installer does not open, copy the complete file into the existing CookieSweep script editor and save. Install version 2.0.3 or later once to add the update URLs.
 
 For Google Search, allow the extension on both `www.google.com` and `consent.google.com` if Google redirects you to its consent page. Regional `.de` hosts have rules as well. If the script is listed as running but the banner remains, report the final hostname and visible button labels. Device testing is still needed; desktop syntax checks do not establish iOS compatibility.
+
+## Automatic updates
+
+CookieSweep uses `@updateURL` and `@downloadURL` pointing to its public script file on the `main` branch. Tampermonkey checks the remote `@version` and downloads a newer version when update checks are enabled and its schedule permits.
+
+1. Install or replace your existing CookieSweep copy with version **2.0.3** or later once.
+2. In Tampermonkey, ensure update checks are enabled for CookieSweep and automatic updates are permitted by your manager settings.
+3. To fetch a release sooner, use Tampermonkey's update-check action. Reload open websites after an update to run the new code.
+
+Older manually installed copies have no explicit update URLs, so they need this one-time update. Checking the repository in a browser does not update the installed script. iOS may defer background activity; updates are not guaranteed to arrive immediately after a push.
+
+For maintainers: increment `@version` in `cookiesweep.user.js` for each release and push it to `main`. Every newer version on `main` becomes available to installed copies; do not commit an unfinished release with a higher version.
 
 ## Menu settings
 

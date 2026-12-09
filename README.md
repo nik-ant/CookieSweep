@@ -17,13 +17,13 @@ CookieSweep is a userscript by [nik-ant](https://github.com/nik-ant) that looks 
 - **Control each site:** exclude individual hostnames through the Tampermonkey menu.
 - **Keep your preferences:** save enabled state, visual fallback, debugging, and exclusions between browser sessions.
 
-Version **2.0.2** is a prototype. Compatibility with live websites has not yet been verified.
+Version **2.0.3** is a prototype. Compatibility with live websites has not yet been verified.
 
 ## Quick start
 
 Requires a browser with Tampermonkey installed and permitted to run on the target website.
 
-1. Open [cookiesweep.user.js](https://github.com/nik-ant/CookieSweep/raw/refs/heads/main/cookiesweep.user.js). If Tampermonkey displays an installation screen, choose **Install**.
+1. Open [cookiesweep.user.js](https://raw.githubusercontent.com/nik-ant/CookieSweep/main/cookiesweep.user.js). If Tampermonkey displays an installation screen, choose **Install**.
 2. Alternatively, choose **Create a new script** in Tampermonkey, replace the editor contents with [cookiesweep.user.js](cookiesweep.user.js), and save.
 3. Reload a website with a cookie banner. CookieSweep will try to click a recognized rejection button.
 
@@ -32,6 +32,10 @@ Use the Tampermonkey menu to disable CookieSweep, exclude the current website, e
 On iPhone and iPad, enable the Tampermonkey Safari extension and allow it on the target website. See [iPhone and iPad](docs/USAGE.md#iphone-and-ipad).
 
 See [Usage](docs/USAGE.md) for settings, installation details, and troubleshooting.
+
+## Updates
+
+Install version **2.0.3** or later once to configure automatic updates from this public repository. Enable update checks in Tampermonkey; subsequent releases are detected according to its update schedule. A push alone does not immediately update every installed copy. See [Automatic updates](docs/USAGE.md#automatic-updates).
 
 ## Behavior
 

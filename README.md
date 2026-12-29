@@ -25,7 +25,7 @@
 | Feature | What it does |
 | --- | --- |
 | 🍪 **Rejects, never accepts** | Never intentionally clicks an acceptance button |
-| 🧠 **Knows the big platforms** | OneTrust, Cookiebot, Didomi, Usercentrics, TrustArc, and more |
+| 🧠 **Knows the big platforms** | OneTrust, Cookiebot, Usercentrics, Sourcepoint, Quantcast, CookieYes, and more |
 | 🌍 **20 languages** | Recognizes rejection buttons across languages |
 | ⚡ **Handles dynamic pages** | Follows page changes and open shadow roots; rests in hidden tabs |
 | 🎚️ **Control per site** | Exclude any hostname from the Tampermonkey menu |
@@ -66,7 +66,7 @@ Compatibility varies by website. See [Consent behavior](docs/CONSENT_BEHAVIOR.md
 <details>
 <summary><strong>Behavior and limits</strong></summary>
 
-The script includes selectors for OneTrust, Cookiebot, Didomi, Complianz, Usercentrics, TrustArc, Osano, tarteaucitron, iubenda, and necessary-only CookieConsent controls, plus generic banner patterns. Site-specific rules cover Google Search, YouTube, and Bahn. A selector does not guarantee compatibility with every version or configuration of a consent platform.
+The script includes selectors for OneTrust, Cookiebot, Didomi, Complianz, Usercentrics, TrustArc, Osano, tarteaucitron, iubenda, CookieConsent, Quantcast, Sourcepoint, CookieYes, Consentmanager, Klaro, Shopify, HubSpot, Borlabs, Cookie-Script, Cookie Notice, WP Cookie Notice, Moove, and Termly, plus generic banner patterns. Site-specific rules cover Google Search, YouTube, and Bahn. A selector does not guarantee compatibility with every version or configuration of a consent platform.
 
 Known rejection selectors are checked first. Text matching checks both visible text and accessible labels inside recognized banners and cookie dialogs. CookieSweep never intentionally clicks an acceptance button. Matching frames run their own script instance when Tampermonkey permits it.
 

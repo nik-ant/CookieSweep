@@ -148,6 +148,67 @@ page('keeps changes saved by another tab', '', {}, async tab => {
   assert.deepEqual(result[1].excluded, ['a.example', '127.0.0.1']);
 });
 
+// Consent platforms: markup reduced to the attributes the rules rely on. Unlisted labels prove that the selector matched.
+const accept = `<button onclick="hit('accept')">Accept all</button>`;
+const platforms = {
+  'CookieConsent v3': `<div id="cc-main"><div class="cm">${accept}<button class="cm__btn" data-role="necessary" onclick="hit('reject')">Nope</button></div></div>`,
+  CookieYes: `<div class="cky-consent-container">${accept}<button data-cky-tag="reject-button" onclick="hit('reject')">Nope</button></div>`,
+  'CookieYes legacy': `<div id="cky-consent">${accept}<button id="cky-btn-reject" onclick="hit('reject')">Nope</button></div>`,
+  Consentmanager: `<div id="cmpbox">${accept}<a class="cmpboxbtn cmpboxbtnno" onclick="hit('reject')">Nope</a></div>`,
+  Klaro: `<div class="klaro"><div class="cookie-notice">${accept}<button class="cm-btn cn-decline" onclick="hit('reject')">Nope</button></div></div>`,
+  Shopify: `<div id="shopify-pc__banner">${accept}<button id="shopify-pc__banner__btn-decline" onclick="hit('reject')">Nope</button></div>`,
+  'Shopify own sites': `<div id="dux-privacy">${accept}<button data-component-name="reject" onclick="hit('reject')">Nope</button></div>`,
+  HubSpot: `<div id="hs-eu-cookie-confirmation">${accept}<button id="hs-eu-decline-button" onclick="hit('reject')">Nope</button></div>`,
+  Quantcast: `<div id="qc-cmp2-container"><div id="qc-cmp2-ui">${accept}<button onclick="hit('reject')">DISAGREE</button></div></div>`,
+  Sourcepoint: `<button class="message-button sp_choice_type_11" onclick="hit('accept')">Yes</button><button class="message-button sp_choice_type_13" onclick="hit('reject')">Nope</button>`,
+  Borlabs: `<div class="brlbs-cmpnt-dialog">${accept}<button class="brlbs-btn-accept-only-essential" onclick="hit('reject')">Nope</button></div>`,
+  'Borlabs legacy': `<div id="BorlabsCookieBox">${accept}<a data-cookie-refuse onclick="hit('reject')">Nope</a></div>`,
+  'Cookie-Script': `<div id="cookiescript_injected">${accept}<div id="cookiescript_reject" onclick="hit('reject')">Nope</div></div>`,
+  'Cookie Notice': `<div id="cookie-notice">${accept}<span id="cn-refuse-cookie" onclick="hit('reject')">Nope</span></div>`,
+  'WP Cookie Notice': `<div id="gdpr-cookie-consent-bar">${accept}<a id="cookie_action_reject" onclick="hit('reject')">Nope</a></div>`,
+  Moove: `<aside id="moove_gdpr_cookie_info_bar">${accept}<button class="moove-gdpr-infobar-reject-btn" onclick="hit('reject')">Nope</button></aside>`,
+  Termly: `<div id="termly-code-snippet-support">${accept}<button data-tid="banner-decline" onclick="hit('reject')">Nope</button></div>`,
+  'Usercentrics v3': `<div id="usercentrics-cmp-ui"></div><script>document.querySelector('#usercentrics-cmp-ui').attachShadow({ mode: 'open' }).innerHTML =
+    '<button data-action-type="accept">Accept all</button><button data-action-type="deny">Nope</button>';
+    for (const [type, name] of [['accept', 'accept'], ['deny', 'reject']]) document.querySelector('#usercentrics-cmp-ui').shadowRoot
+      .querySelector('[data-action-type="' + type + '"]').onclick = () => hit(name);</script>`,
+};
+for (const [name, body] of Object.entries(platforms)) {
+  page(`rejects on ${name}`, body, {}, async tab => {
+    assert.ok(await tab.until('hits.length'));
+    assert.deepEqual(await tab.hits(), ['reject']);
+  });
+}
+page('leaves a Sourcepoint subscription wall alone', `<button class="sp_choice_type_11" onclick="hit('accept')">Accept</button>
+  <button class="sp_choice_type_9" onclick="hit('subscribe')">Subscribe</button><button class="sp_choice_type_13" onclick="hit('reject')">Nope</button>`, {}, async tab => {
+  await sleep(1200);
+  assert.deepEqual(await tab.hits(), []);
+});
+page('ignores a deny action outside Usercentrics', `<button data-action-type="deny" onclick="hit(1)">Deny access request</button>`, {}, async tab => {
+  await sleep(1200);
+  assert.deepEqual(await tab.hits(), []);
+});
+
+// Labels in dialogs without a known selector
+for (const [lang, text, label] of [
+  ['en', 'We use cookies.', 'Essential cookies only'], ['fr', 'Cookies et vie privée', 'Continuer sans accepter →'],
+  ['fr', 'Cookies et vie privée', 'N’accepter que les cookies nécessaires'], ['de', 'Cookies und Datenschutz', 'Nur notwendige'],
+  ['ru', 'Мы используем файлы cookie.', 'Отклонить'], ['es', 'Utilizamos cookies propias.', 'Rechazar'],
+  ['it', 'Questo sito utilizza cookie.', 'Rifiuta'], ['nl', 'Wij gebruiken cookies.', 'Weigeren'],
+  ['pl', 'Ta strona używa plików cookie.', 'Odrzuć'], ['tr', 'Çerezleri kullanıyoruz.', 'Reddet'],
+  ['el', 'Χρησιμοποιούμε cookies.', 'Απόρριψη'], ['sv', 'Vi använder kakor.', 'Avvisa'],
+]) {
+  page(`clicks ${label} (${lang})`, `<div role="dialog">${text} ${accept}<button onclick="hit('reject')">${label}</button></div>`, { lang }, async tab => {
+    assert.ok(await tab.until('hits.length'));
+    assert.deepEqual(await tab.hits(), ['reject']);
+  });
+}
+page('leaves short refusal labels alone in unrelated dialogs', ['Rechazar', 'Rifiuta', 'Отклонить', 'Deny', 'Avvisa', 'Do not accept']
+  .map(label => `<div role="dialog">Cookie party <button onclick="hit('${label}')">${label}</button></div>`).join(''), {}, async tab => {
+  await sleep(1200);
+  assert.deepEqual(await tab.hits(), []);
+});
+
 // Most of the time is spent waiting for page timers, so run several tabs side by side.
 describe('CookieSweep', { concurrency: 6 }, () => {
   for (const [name, run] of cases) test(name, run);

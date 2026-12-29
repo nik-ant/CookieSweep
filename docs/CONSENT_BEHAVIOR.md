@@ -2,7 +2,7 @@
 
 ## Rejection rules
 
-CookieSweep first checks known rejection selectors. It then checks exact rejection labels inside recognized consent containers and visible cookie dialogs. Text matching checks visible text, aria-label, aria-labelledby, input values, and titles independently, so a long accessible description cannot mask a recognizable visible label. Labels are normalized for case, Unicode form, whitespace, and trailing periods or exclamation marks. The supported label list covers [20 languages](LANGUAGES.md). Matching remains exact; adding a language does not guarantee every phrasing or consent platform in that language.
+CookieSweep first checks known rejection selectors. It then checks exact rejection labels inside recognized consent containers and visible cookie dialogs. Text matching checks visible text, aria-label, aria-labelledby, input values, and titles independently, so a long accessible description cannot mask a recognizable visible label. Labels are normalized for case, Unicode form, whitespace, apostrophes, and trailing periods, exclamation marks, arrows, or crosses. The supported label list covers [20 languages](LANGUAGES.md). Matching remains exact; adding a language does not guarantee every phrasing or consent platform in that language.
 
 Multilingual labels in the source code are website-matching data. They are intentionally retained even though project documentation, comments, and menu commands are in English.
 
@@ -12,7 +12,7 @@ Controls must be visible, enabled, and outside an inert ancestor. Each control c
 
 Visible dialogs mentioning cookies can be matched without a vendor-specific selector. Elements with cookie or consent IDs are considered only when they are floating, modal, or have a banner-like ID; large page containers are excluded. Generic matches are used only to click an exact rejection label and are never visually hidden. They do not open preference panels or change toggles.
 
-The short labels “Reject”, “Decline”, “Ablehnen”, and “Refuser” are also common in invitations, calls, and terms. In a dialog without a known selector they are clicked only if the dialog's ID or class refers to cookies, consent, or GDPR, or its text (up to 3,000 characters) says that cookies are used or stored.
+Short labels such as “Reject”, “Decline”, “Ablehnen”, “Refuser”, or “Rechazar” are also common in invitations, calls, and terms. In a dialog without a known selector they are clicked only if the dialog's ID or class refers to cookies, consent, or GDPR, or its text (up to 3,000 characters) says that cookies are used or stored.
 
 ## When you manage cookies yourself
 
@@ -21,6 +21,16 @@ CookieSweep stops on the current page when you click a cookie-related control, s
 Only clicks in the same document are seen. If a website opens its settings in a frame or on a separate consent page, the script running there cannot tell that you opened them.
 
 Additional direct rules recognize iubenda rejection buttons and CookieConsent's `data-cc="accept-necessary"` action. Their implementations can still vary between websites.
+
+## Consent platforms
+
+Version 2.4.0 adds rules for Quantcast, Sourcepoint, CookieYes, Consentmanager, Klaro, Shopify, HubSpot, Borlabs, Cookie-Script, Cookie Notice, WP Cookie Notice, Moove, Termly, Usercentrics v3, and CookieConsent v3. Quantcast is matched by button label, the others by their rejection control.
+
+Sourcepoint runs in its own frame, so Tampermonkey must be allowed on that frame's hostname. If a Sourcepoint message offers a paid subscription, CookieSweep does not use its rejection selector there.
+
+Checked on live websites in December 2026: Klaro, Consentmanager, Shopify, and Sourcepoint banners were rejected. For CookieYes, Moove, and WP Cookie Notice, the rejection control was found in live markup, but the banner was not shown at the test location. The remaining new rules are covered only by simplified test pages.
+
+Selector references: [DuckDuckGo Autoconsent](https://github.com/duckduckgo/autoconsent) and the [CookieConsent source](https://github.com/orestbida/cookieconsent).
 
 ## YouTube and Bahn
 

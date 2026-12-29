@@ -213,7 +213,9 @@ page('leaves short refusal labels alone in unrelated dialogs', ['Rechazar', 'Rif
 const acceptLabels = ['Accept all', 'ACCEPT ALL COOKIES', 'I agree', 'Allow all', 'OK', 'Got it', 'Accept & continue', 'Alle akzeptieren', 'Zustimmen und weiter',
   'Tout accepter', 'J’accepte', 'Aceptar todo', 'Accetta tutti', 'Aceitar todos', 'Принять все', 'Согласен', 'Прийняти всі', 'Alles accepteren', 'Accepteren en doorgaan', 'Nu accepteren', 'Kabul etmek',
   'Akceptuj wszystkie', 'Přijmout vše', 'Prijať všetko', 'Godkänn alla', 'Godta alle', 'Tillad alle', 'Hyväksy kaikki', 'Tümünü kabul et',
-  'Acceptă toate', 'Összes elfogadása', 'Αποδοχή όλων'];
+  'Acceptă toate', 'Összes elfogadása', 'Αποδοχή όλων',
+  'Continue with recommended cookies', 'Accept non-essential cookies', 'Yes, I’m happy', 'OK, got it', 'Ja, ich stimme zu', 'Einwilligen und weiter', 'Toestemming', 'Zgoda',
+  'De acuerdo y cerrar', 'D’accord', 'Alle auswählen'];
 page('never clicks acceptance labels behind a rejection selector',
   acceptLabels.map(label => `<p><button class="osano-cm-denyAll" onclick="hit('${label}')">${label}</button></p>`).join(''), {}, async tab => {
     await sleep(1500);
@@ -232,11 +234,30 @@ page('moves on to the real rejection button after skipping an acceptance button'
     assert.deepEqual(await tab.hits(), ['reject']);
   });
 for (const label of ['Accept just the necessary ones', 'Continue and do not accept', 'Akzeptiere nur das Nötigste', 'Je n’accepte rien', 'Принять только обязательные файлы',
-  'Kabul etmiyorum', 'En hyväksy', 'Nu accept', 'Αποδοχή μόνο απαραίτητων', 'Rechazar y no aceptar', 'Save choices']) {
+  'Kabul etmiyorum', 'En hyväksy', 'Nu accept', 'Αποδοχή μόνο απαραίτητων', 'Rechazar y no aceptar', 'Save choices', 'Accepteer functioneel', 'Minimale toestaan', 'Basis-Cookies akzeptieren', 'Technische Cookies akzeptieren', 'Δε συμφωνώ']) {
   page(`does not mistake a refusal for acceptance: ${label}`, `<button class="osano-cm-denyAll" onclick="hit(1)">${label}</button>`, {}, async tab => {
     assert.ok(await tab.until('hits.length'));
   });
 }
+
+page('never clicks a refusal that leads to a subscription', ['Rifiuta e Abbonati', 'Subscribe and decline', 'Je refuse et je m’abonne', 'Rechazar y suscribirte',
+  'Ablehnen und bezahlen', 'Rechazar y pagar 0,50 €'].map(label => `<p><button class="iubenda-cs-reject-btn" onclick="hit('x')">${label}</button></p>`).join(''), {}, async tab => {
+  await sleep(1500);
+  assert.deepEqual(await tab.hits(), []);
+});
+
+// Frequent labels from real banners
+for (const label of ['Continue without agreeing', 'Disagree and close', 'Allow essential cookies', 'I do not accept cookies', 'Technisch notwendige annehmen',
+  'Rechazarlas todas', 'Nie zgadzam się', 'Nichts akzeptieren', 'Geen cookies toestaan']) {
+  page(`clicks ${label}`, `<div role="dialog">We use cookies. ${accept}<button onclick="hit('reject')">${label}</button></div>`, {}, async tab => {
+    assert.ok(await tab.until('hits.length'));
+    assert.deepEqual(await tab.hits(), ['reject']);
+  });
+}
+page('leaves No thanks alone in a newsletter dialog', `<div role="dialog">Get our cookie recipes <button onclick="hit(1)">No thanks</button></div>`, {}, async tab => {
+  await sleep(1200);
+  assert.deepEqual(await tab.hits(), []);
+});
 
 // Most of the time is spent waiting for page timers, so run several tabs side by side.
 describe('CookieSweep', { concurrency: 6 }, () => {

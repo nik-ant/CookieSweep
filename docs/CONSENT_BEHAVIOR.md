@@ -8,9 +8,11 @@ Multilingual labels in the source code are website-matching data. They are inten
 
 Controls must be visible, enabled, and outside an inert ancestor. Each control can be clicked at most twice, with at least three seconds between attempts. These checks reduce repeated clicks; they do not prove that the website saved a refusal. After clicking, CookieSweep checks whether the banner or control disappears. If the control remains visible after three seconds, another attempt may be scheduled within the same two-click limit. The result is recorded in diagnostics, without reading consent cookies.
 
-## Protection from acceptance buttons
+## Protection from acceptance and subscription buttons
 
-Before every click, CookieSweep checks the control's visible text, accessible name, title, and value. If any of them is an acceptance phrase such as “Accept all”, “Alle akzeptieren”, or “OK”, the control is not clicked, even when a known rejection selector matches it. Phrases with a refusing or limiting word, such as “Accept only necessary”, are not treated as acceptance. The check covers the 20 supported languages; labels longer than 80 characters and labels in other languages are not recognized. Diagnostics reports a skipped control.
+Before every click, CookieSweep checks the control's visible text, accessible name, title, and value. If any of them is an acceptance phrase such as “Accept all”, “Alle akzeptieren”, or “OK”, the control is not clicked, even when a known rejection selector matches it. Phrases with a refusing or limiting word, such as “Accept only necessary”, are not treated as acceptance. The check covers the 20 supported languages; labels longer than 80 characters and labels in other languages are not recognized. Labels that combine refusal with a subscription, payment, or registration, such as “Rifiuta e Abbonati”, are skipped as well. Diagnostics reports a skipped control.
+
+The word lists were checked against the labelled button texts published by [DuckDuckGo Autoconsent](https://github.com/duckduckgo/autoconsent).
 
 ## Additional cookie dialogs
 
@@ -32,7 +34,7 @@ Version 2.4.0 adds rules for Quantcast, Sourcepoint, CookieYes, Consentmanager, 
 
 Sourcepoint runs in its own frame, so Tampermonkey must be allowed on that frame's hostname. If a Sourcepoint message offers a paid subscription, CookieSweep does not use its rejection selector there.
 
-Checked on live websites in December 2026: Klaro, Consentmanager, Shopify, and Sourcepoint banners were rejected. For CookieYes, Moove, and WP Cookie Notice, the rejection control was found in live markup, but the banner was not shown at the test location. The remaining new rules are covered only by simplified test pages.
+Checked on live websites in December 2026: Klaro, Consentmanager, Shopify, Sourcepoint, and CookieYes banners were rejected. WP Cookie Notice was also rejected on one site. For Moove, the rejection control was found in live markup, but the banner was not shown at the test location. The remaining new rules are covered only by simplified test pages.
 
 Selector references: [DuckDuckGo Autoconsent](https://github.com/duckduckgo/autoconsent) and the [CookieConsent source](https://github.com/orestbida/cookieconsent).
 

@@ -23,7 +23,7 @@ CookieSweep recognizes exact rejection and necessary-only labels in 20 languages
 - Hungarian — `Összes elutasítása`
 - Greek — `Απόρριψη όλων`
 
-The script also includes selected variants and necessary-only labels. It normalizes case, whitespace, Unicode form, and trailing periods or exclamation marks. It does not translate page content or guess the meaning of arbitrary buttons. Known platform selectors can work independently of the button language.
+The script also includes selected variants and necessary-only labels. It normalizes case (including uppercase Greek and Turkish), whitespace, Unicode form, and trailing periods or exclamation marks. It does not translate page content or guess the meaning of arbitrary buttons. Known platform selectors can work independently of the button language.
 
 Generic dialog detection recognizes several local words for cookies as well. Text rules remain limited to recognized consent containers or qualifying cookie dialogs; an unrelated page button is not clicked just because its label resembles a refusal.
 

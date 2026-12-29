@@ -92,7 +92,13 @@ The userscript has no build step or external runtime dependencies. With Node.js 
 node --check cookiesweep.user.js
 ```
 
-This checks syntax only; it does not verify behavior on websites.
+Run the browser tests with Node.js 22 or later and Google Chrome or Chromium. Set `CHROME_PATH` if the browser is not found:
+
+```sh
+node --test tests/cookiesweep.test.mjs
+```
+
+The tests run the script on small local pages in headless Chrome. They do not verify behavior on real websites, in Tampermonkey, or in Safari.
 
 </details>
 

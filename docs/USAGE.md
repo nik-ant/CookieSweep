@@ -42,7 +42,7 @@ Open Tampermonkey's menu on the current page:
 
 Settings commands save preferences and reload the current page. Diagnostics only inspects the current page and displays a report; it does not reload, click consent controls, or upload data. Settings persist between browser sessions. An exclusion for `example.com` does not exclude `www.example.com` or other subdomains. A frame uses its own hostname and checks that hostname against the same saved exclusions. A top-level page exclusion therefore does not automatically exclude frames hosted on other domains.
 
-Menu commands appear only in the top-level page. Reload other open tabs after changing settings to make them use the new values.
+Menu commands appear only in the top-level page. Reload other open tabs after changing settings to make them use the new values. Changing a setting in a tab that was not reloaded keeps changes saved by other tabs.
 
 ## Diagnostics
 

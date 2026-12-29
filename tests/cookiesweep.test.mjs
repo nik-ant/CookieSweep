@@ -209,6 +209,35 @@ page('leaves short refusal labels alone in unrelated dialogs', ['Rechazar', 'Rif
   assert.deepEqual(await tab.hits(), []);
 });
 
+// Acceptance guard: a known rejection selector must not be enough to click an acceptance button.
+const acceptLabels = ['Accept all', 'ACCEPT ALL COOKIES', 'I agree', 'Allow all', 'OK', 'Got it', 'Accept & continue', 'Alle akzeptieren', 'Zustimmen und weiter',
+  'Tout accepter', 'J’accepte', 'Aceptar todo', 'Accetta tutti', 'Aceitar todos', 'Принять все', 'Согласен', 'Прийняти всі', 'Alles accepteren', 'Accepteren en doorgaan', 'Nu accepteren', 'Kabul etmek',
+  'Akceptuj wszystkie', 'Přijmout vše', 'Prijať všetko', 'Godkänn alla', 'Godta alle', 'Tillad alle', 'Hyväksy kaikki', 'Tümünü kabul et',
+  'Acceptă toate', 'Összes elfogadása', 'Αποδοχή όλων'];
+page('never clicks acceptance labels behind a rejection selector',
+  acceptLabels.map(label => `<p><button class="osano-cm-denyAll" onclick="hit('${label}')">${label}</button></p>`).join(''), {}, async tab => {
+    await sleep(1500);
+    assert.deepEqual(await tab.hits(), []);
+    await tab.run(`menu['Diagnostics / Why is the banner still here?']()`);
+    assert.match(await tab.run('report'), /labelled as acceptance/u);
+  });
+page('does not click when the visible text and accessible name disagree',
+  `<div id="cookie-banner"><button aria-label="Reject all" onclick="hit(1)">Accept all</button></div>`, {}, async tab => {
+    await sleep(1200);
+    assert.deepEqual(await tab.hits(), []);
+  });
+page('moves on to the real rejection button after skipping an acceptance button',
+  `<div id="cookie-banner"><button class="osano-cm-denyAll" onclick="hit('accept')">Accept all</button><button onclick="hit('reject')">Reject all</button></div>`, {}, async tab => {
+    assert.ok(await tab.until('hits.length'));
+    assert.deepEqual(await tab.hits(), ['reject']);
+  });
+for (const label of ['Accept just the necessary ones', 'Continue and do not accept', 'Akzeptiere nur das Nötigste', 'Je n’accepte rien', 'Принять только обязательные файлы',
+  'Kabul etmiyorum', 'En hyväksy', 'Nu accept', 'Αποδοχή μόνο απαραίτητων', 'Rechazar y no aceptar', 'Save choices']) {
+  page(`does not mistake a refusal for acceptance: ${label}`, `<button class="osano-cm-denyAll" onclick="hit(1)">${label}</button>`, {}, async tab => {
+    assert.ok(await tab.until('hits.length'));
+  });
+}
+
 // Most of the time is spent waiting for page timers, so run several tabs side by side.
 describe('CookieSweep', { concurrency: 6 }, () => {
   for (const [name, run] of cases) test(name, run);

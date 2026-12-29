@@ -24,7 +24,7 @@
 
 | Feature | What it does |
 | --- | --- |
-| 🍪 **Rejects, never accepts** | Never intentionally clicks an acceptance button |
+| 🍪 **Rejects, never accepts** | Checks the label before every click and skips acceptance buttons |
 | 🧠 **Knows the big platforms** | OneTrust, Cookiebot, Usercentrics, Sourcepoint, Quantcast, CookieYes, and more |
 | 🌍 **20 languages** | Recognizes rejection buttons across languages |
 | ⚡ **Handles dynamic pages** | Follows page changes and open shadow roots; rests in hidden tabs |

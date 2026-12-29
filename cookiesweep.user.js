@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CookieSweep
 // @namespace    cookiesweep.local
-// @version      2.4.0
+// @version      2.5.0
 // @author       CookieSweep contributors
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij4KICA8dGl0bGU+Q29va2llU3dlZXAg4oCUIHNtaWxpbmcgY29va2llPC90aXRsZT4KICA8cGF0aCBkPSJNNTUgMzJjMiA1LTEgOS00IDEyLTEgNS01IDgtMTAgOS00IDQtOSA0LTEzIDItNSAxLTEwLTEtMTItNS01LTItOC02LTgtMTEtMy00LTMtOSAwLTEzIDAtNSAzLTkgOC0xMSAyLTQgNy02IDEyLTUgNC0yIDktMiAxMyAxIDUgMCA5IDMgMTAgOCA0IDMgNiA4IDQgMTNaIiBmaWxsPSIjZDY5NzUwIiBzdHJva2U9IiM4NjUyMmUiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTUxIDI5YzIgNCAwIDgtMyAxMS0xIDUtNCA3LTkgOC0zIDMtNyA0LTExIDItNCAxLTgtMS0xMC00LTQtMi02LTUtNi05LTItNC0yLTggMS0xMSAwLTQgMy03IDctOSAyLTMgNi01IDEwLTQgNC0yIDgtMSAxMSAxIDQgMCA3IDMgOCA3IDMgMiA0IDUgMiA4WiIgZmlsbD0iI2Y1Y2I4MyIvPgogIDxnIGZpbGw9IiM4MTUwMzEiPgogICAgPHBhdGggZD0ibTIxIDE5IDQtMiAzIDMtMiA0LTUtMVoiLz4KICAgIDxwYXRoIGQ9Im0zOSAyMCA0LTIgMyAzLTIgNC00LTFaIi8+CiAgICA8cGF0aCBkPSJtMTUgMzEgNC0yIDIgNC0zIDMtNC0yWiIvPgogICAgPHBhdGggZD0ibTQzIDM5IDQtMiAzIDMtMiA0LTQtMVoiLz4KICAgIDxwYXRoIGQ9Im0yMiA0NCA0LTIgMyAzLTIgNC00LTFaIi8+CiAgPC9nPgogIDxnIGZpbGw9IiM0YzMwMjciPjxlbGxpcHNlIGN4PSIyNSIgY3k9IjMyIiByeD0iMi40IiByeT0iMy4yIi8+PGVsbGlwc2UgY3g9IjM5IiBjeT0iMzIiIHJ4PSIyLjQiIHJ5PSIzLjIiLz48L2c+CiAgPGcgZmlsbD0iI2ZmZjllOSI+PGNpcmNsZSBjeD0iMjUuNyIgY3k9IjMwLjkiIHI9Ii44Ii8+PGNpcmNsZSBjeD0iMzkuNyIgY3k9IjMwLjkiIHI9Ii44Ii8+PC9nPgogIDxnIGZpbGw9IiNlZDk4OTAiIG9wYWNpdHk9Ii44Ij48ZWxsaXBzZSBjeD0iMjEiIGN5PSIzNyIgcng9IjMuNiIgcnk9IjIiLz48ZWxsaXBzZSBjeD0iNDMiIGN5PSIzNyIgcng9IjMuNiIgcnk9IjIiLz48L2c+CiAgPHBhdGggZD0iTTI4IDM4cTQgNSA4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRjMzAyNyIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxnIGZpbGw9IiNmZmUzYWQiPjxjaXJjbGUgY3g9IjMyIiBjeT0iMTgiIHI9IjEuMyIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMjUiIHI9IjEiLz48Y2lyY2xlIGN4PSIzNCIgY3k9IjQ2IiByPSIxLjMiLz48L2c+Cjwvc3ZnPgo=
 // @description  Reject optional cookies; optionally hide recognized consent banners.
@@ -20,7 +20,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '2.4.0';
+  const VERSION = '2.5.0';
   const defaults = { enabled: true, visualFallback: false, debug: false, excluded: [] };
   const loadSettings = () => {
     const stored = GM_getValue('cookiesweep.settings', {});
@@ -38,7 +38,7 @@
   const bahnHost = host === 'bahn.de' || host.endsWith('.bahn.de');
   const diagnostics = {
     scans: 0, scopes: 0, discoveries: 0, clicks: 0, hidden: 0, errors: 0,
-    lastScan: 0, candidates: 0, unmatched: 0, blocked: 0, roots: 0,
+    lastScan: 0, candidates: 0, unmatched: 0, blocked: 0, guarded: 0, roots: 0,
     state: !settings.enabled ? 'Disabled' : excluded ? 'Excluded hostname' : 'Starting',
     outcomes: [], platforms: [],
   };
@@ -77,6 +77,7 @@
       if (!diagnostics.candidates) lines.push('No supported visible cookie container or rejection control found during this diagnostic check.');
       if (diagnostics.unmatched) lines.push('A container has no recognized rejection label; a preferences dialog may be required.');
       if (diagnostics.blocked) lines.push('A rejection control is hidden, disabled, or has reached the retry limit.');
+      if (diagnostics.guarded) lines.push('A known rejection control is labelled as acceptance, so it was not clicked.');
       if (diagnostics.outcomes.some(item => item.status === 'Still visible after click')) lines.push('A clicked control is still visible; the website may not have handled it.');
       lines.push('Check extension permissions on consent redirect and frame hostnames.');
     }
@@ -191,7 +192,7 @@
     const style = getComputedStyle(el);
     return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
   };
-  const rejectLabel = button => {
+  const buttonLabels = button => {
     const labels = [button.getAttribute('aria-label'), button.innerText, button.textContent, button.title];
     if (button.tagName === 'INPUT') labels.push(button.value);
     const ids = (button.getAttribute('aria-labelledby') || '').split(/\s+/u).filter(Boolean);
@@ -199,8 +200,44 @@
       const root = button.getRootNode();
       labels.push(ids.map(id => root.getElementById?.(id)?.textContent || '').join(' '));
     }
-    return labels.map(label => normalize(label || '')).find(label => rejectLabels.has(label));
+    return labels.map(label => normalize(label || '')).filter(Boolean);
   };
+  const rejectLabel = button => buttonLabels(button).find(label => rejectLabels.has(label));
+  // Last check before a click: a vendor may reuse a known rejection selector for its acceptance button.
+  // Words are written as normalize() returns them: lowercase, Greek without accents, Turkish ı as i.
+  const acknowledgements = new Set([
+    'ok', 'okay', 'yes', 'got it', 'i understand', 'consent', 'i consent', 'ja', 'verstanden', 'alles klar', 'oui', "j'ai compris",
+    'sí', 'entendido', 'sì', 'ho capito', 'sim', 'entendi', 'да', 'ок', 'понятно', 'хорошо', 'так', 'зрозуміло', 'rozumiem', 'tak',
+    'rozumím', 'jag förstår', 'jeg forstår', 'selvä', 'tamam', 'evet', 'am înțeles', 'rendben', 'ενταξει', 'begrepen',
+  ].map(normalize));
+  const acceptStems = new RegExp([
+    'accept', 'agree', 'allow', 'akzeptier', 'zustimm', 'erlaub', 'zulass', 'einverstanden', 'annehmen', 'autoris', 'acept', 'permit',
+    'accett', 'acconsent', 'aceit', 'concord', 'приня', 'принима', 'соглас', 'разреш', 'прийн', 'приймаю', 'погодж', 'дозвол',
+    'toesta', 'akkoord', 'akcept', 'zgadzam', 'zezw', 'přijm', 'souhlas', 'povol', 'prija', 'súhlas', 'godkänn', 'tillåt',
+    'godta', 'aksepter', 'tillat', 'tillad', 'samtykk', 'hyväksy', 'salli', 'kabul', 'onayl', 'izin ver', 'elfogad', 'engedély',
+    'hozzájárul', 'αποδοχ', 'αποδεχ', 'συμφων', 'επιτρ',
+  ].join('|'), 'u');
+  // Refusing or limiting words turn the phrase into a refusal: “do not accept”, “accept only necessary”.
+  const limitStems = new RegExp([
+    'disagree', 'disallow', 'without', 'withdraw', 'reject', 'declin', 'refus', 'necessar', 'essential', 'required',
+    'ablehn', 'verweiger', 'widerruf', 'notwendig', 'erforderlich', 'essen[zt]iell', 'uniquement', 'seulement', 'rejet', 'nécessaire', 'essentiel',
+    'rechaz', 'deneg', 'necesari', 'esencial', 'rifiut', 'rejeit', 'recus', 'necessár', 'essenciai', 'отклон', 'отказ', 'необходим', 'обязательн',
+    'несоглас', 'відхил', 'відмов', 'необхідн', 'weiger', 'afwij', 'noodzak', 'odrzu', 'odmów', 'niezbędn', 'odmít', 'nezbytn', 'nutn', 'nesouhlas',
+    'odmiet', 'nevyhnut', 'nesúhlas', 'avvis', 'neka', 'nödvändig', 'avslå', 'afvis', 'afslå', 'nødvendig', 'hylkää', 'välttämät',
+    'reddet', 'gerekli', 'zorunlu', 'etmiyor', 'respinge', 'refuz', 'necesare', 'elutasít', 'szükséges', 'απορριψ', 'απαραιτητ',
+    // “en” and “nu” are negations here but ordinary words in Dutch, so match them only with the verb.
+    'en hyväksy', 'en salli', 'nu accept(?!er)',
+  ].join('|'), 'u');
+  const limitWords = new Set([
+    'only', 'not', "don't", 'no', 'deny', 'nicht', 'nur', 'ohne', 'keine', 'sans', 'pas', 'ne', 'solo', 'sólo', 'sin', 'non', 'senza',
+    'apenas', 'somente', 'sem', 'não', 'не', 'без', 'только', 'лише', 'тільки', 'niet', 'zonder', 'alleen', 'nie', 'bez', 'tylko',
+    'pouze', 'jen', 'iba', 'len', 'inte', 'utan', 'endast', 'bara', 'ikke', 'uten', 'uden', 'kun', 'bare', 'vain', 'ilman', 'älä', 'etme',
+    'yalnizca', 'sadece', 'olmadan', 'doar', 'fără', 'nem', 'csak', 'nélkül', 'δεν', 'μη', 'μονο', 'χωρις',
+  ].map(normalize));
+  // Long labels are descriptions rather than button names, so they prove nothing.
+  const isAcceptance = button => buttonLabels(button).some(label => !rejectLabels.has(label) && label.length <= 80 &&
+    (acknowledgements.has(label) || (acceptStems.test(label) && !limitStems.test(label) &&
+      !label.split(/[^\p{L}']+/u).some(word => limitWords.has(word) || word.startsWith("n'")))));
   const isGenericContainer = el => {
     if (el === document.body || el === document.documentElement || !visible(el)) return false;
     const text = el.innerText || el.textContent || '';
@@ -286,6 +323,11 @@
     diagnostics.candidates++;
     if (!visible(button) || button.disabled || button.getAttribute('aria-disabled') === 'true') {
       diagnostics.blocked++;
+      return false;
+    }
+    if (isAcceptance(button)) {
+      diagnostics.guarded++;
+      log('Skipped a control labelled as acceptance', button);
       return false;
     }
     const prior = attempts.get(button) || { count: 0, time: 0 };
@@ -431,7 +473,7 @@
     ...(bahnHost ? { Bahn: '#consent-layer' } : {}),
   };
   inspectDiagnostics = () => {
-    diagnostics.candidates = diagnostics.unmatched = diagnostics.blocked = 0;
+    diagnostics.candidates = diagnostics.unmatched = diagnostics.blocked = diagnostics.guarded = 0;
     if (!active) return;
     prune();
     const platforms = new Set();
@@ -455,7 +497,8 @@
       for (const button of buttons) controls.add(button);
     }
     for (const button of controls) {
-      if (button.disabled || button.getAttribute('aria-disabled') === 'true' || (attempts.get(button)?.count || 0) >= 2) diagnostics.blocked++;
+      if (isAcceptance(button)) diagnostics.guarded++;
+      else if (button.disabled || button.getAttribute('aria-disabled') === 'true' || (attempts.get(button)?.count || 0) >= 2) diagnostics.blocked++;
     }
   };
   const scheduleDiscovery = () => {
@@ -474,7 +517,7 @@
     lastScan = Date.now();
     diagnostics.lastScan = lastScan;
     diagnostics.scans++;
-    diagnostics.candidates = diagnostics.unmatched = diagnostics.blocked = 0;
+    diagnostics.candidates = diagnostics.unmatched = diagnostics.blocked = diagnostics.guarded = 0;
     const scopes = [...pending];
     pending.clear();
     if (burst) burstDelay = Math.min(burstDelay * 2, 4000);

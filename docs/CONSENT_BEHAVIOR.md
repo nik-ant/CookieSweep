@@ -8,6 +8,10 @@ Multilingual labels in the source code are website-matching data. They are inten
 
 Controls must be visible, enabled, and outside an inert ancestor. Each control can be clicked at most twice, with at least three seconds between attempts. These checks reduce repeated clicks; they do not prove that the website saved a refusal. After clicking, CookieSweep checks whether the banner or control disappears. If the control remains visible after three seconds, another attempt may be scheduled within the same two-click limit. The result is recorded in diagnostics, without reading consent cookies.
 
+## Protection from acceptance buttons
+
+Before every click, CookieSweep checks the control's visible text, accessible name, title, and value. If any of them is an acceptance phrase such as “Accept all”, “Alle akzeptieren”, or “OK”, the control is not clicked, even when a known rejection selector matches it. Phrases with a refusing or limiting word, such as “Accept only necessary”, are not treated as acceptance. The check covers the 20 supported languages; labels longer than 80 characters and labels in other languages are not recognized. Diagnostics reports a skipped control.
+
 ## Additional cookie dialogs
 
 Visible dialogs mentioning cookies can be matched without a vendor-specific selector. Elements with cookie or consent IDs are considered only when they are floating, modal, or have a banner-like ID; large page containers are excluded. Generic matches are used only to click an exact rejection label and are never visually hidden. They do not open preference panels or change toggles.

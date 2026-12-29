@@ -77,7 +77,7 @@
       if (!diagnostics.candidates) lines.push('No supported visible cookie container or rejection control found during this diagnostic check.');
       if (diagnostics.unmatched) lines.push('A container has no recognized rejection label; a preferences dialog may be required.');
       if (diagnostics.blocked) lines.push('A rejection control is hidden, disabled, or has reached the retry limit.');
-      if (diagnostics.guarded) lines.push('A known rejection control is labelled as acceptance, so it was not clicked.');
+      if (diagnostics.guarded) lines.push('A known rejection control is labelled as acceptance or subscription, so it was not clicked.');
       if (diagnostics.outcomes.some(item => item.status === 'Still visible after click')) lines.push('A clicked control is still visible; the website may not have handled it.');
       lines.push('Check extension permissions on consent redirect and frame hostnames.');
     }
@@ -142,15 +142,15 @@
     .replace(/i\u0307/gu, 'i').replace(/ı/gu, 'i').normalize('NFKC');
   const normalize = value => foldCase(value.normalize('NFKC')).replace(/\s+/gu, ' ').trim().replace(/’/gu, "'").replace(/[\s.!→›»>×✕]+$/u, '');
   const labelsByLanguage = {
-    en: ['reject all', 'reject all cookies', 'reject optional cookies', 'decline all', 'deny all', 'only necessary', 'necessary cookies only', 'use necessary cookies only', 'reject', 'decline', 'reject non-essential cookies', 'accept necessary cookies only', 'continue without accepting', 'necessary only', 'essential only', 'only essential', 'only necessary cookies', 'only essential cookies', 'essential cookies only', 'strictly necessary only', 'strictly necessary cookies only', 'use essential cookies only', 'allow necessary cookies only', 'allow essential cookies only', 'accept necessary only', 'accept essential only', 'accept only necessary', 'accept only essential', 'accept only necessary cookies', 'accept only essential cookies', 'accept essential cookies only', 'continue with necessary cookies only', 'continue with essential cookies only', 'reject cookies', 'reject optional', 'reject non-essential', 'reject unnecessary cookies', 'reject additional cookies', 'reject all optional cookies', 'reject all non-essential cookies', 'decline cookies', 'decline all cookies', 'decline optional cookies', 'decline non-essential cookies', 'deny cookies', 'deny all cookies', 'refuse all', 'refuse cookies', 'refuse all cookies', 'disagree to all', 'disagree', 'i disagree', 'do not accept', 'i do not accept', 'do not consent', 'deny', 'refuse'],
-    de: ['alle ablehnen', 'alles ablehnen', 'nur notwendige cookies', 'nur erforderliche cookies', 'nicht unbedingt erforderliche ablehnen', 'nur erforderliche cookies zulassen', 'nur notwendige cookies zulassen', 'nur essenzielle cookies akzeptieren', 'nur notwendige akzeptieren', 'nur erforderliche akzeptieren', 'alle cookies ablehnen', 'alle cookies verweigern', 'ablehnen', 'weiter ohne einwilligung', 'nur notwendige', 'nur erforderliche', 'nur essenzielle', 'nur essenzielle cookies', 'nur technisch notwendige', 'nur technisch notwendige cookies', 'nur technisch erforderliche cookies', 'nur notwendige cookies akzeptieren', 'nur notwendige cookies verwenden', 'nur notwendige cookies erlauben', 'nur notwendige erlauben', 'nur notwendige zulassen', 'nur erforderliche cookies akzeptieren', 'nur erforderliche cookies verwenden', 'nur essenzielle akzeptieren', 'nur essenzielle cookies erlauben', 'cookies ablehnen', 'optionale cookies ablehnen', 'alle optionalen cookies ablehnen', 'nicht notwendige cookies ablehnen', 'ablehnen und schließen', 'ohne einwilligung fortfahren', 'ohne zustimmung fortfahren', 'weiter ohne zustimmung', 'alle verweigern', 'alles verweigern', 'cookies verweigern', 'verweigern', 'nicht akzeptieren', 'nicht zustimmen'],
-    ru: ['отклонить все', 'отклонить всё', 'отклонить все cookies', 'отклонить необязательные cookies', 'только необходимые', 'отклонить все файлы cookie', 'отклонить все куки', 'отклонить cookies', 'отклонить необязательные', 'только необходимые cookies', 'только необходимые файлы cookie', 'только обязательные', 'только обязательные cookies', 'принять только необходимые', 'отклонить', 'отказаться'],
-    fr: ['tout refuser', 'refuser tous les cookies', 'uniquement les cookies nécessaires', 'continuer sans accepter', 'refuser', 'refuser tout', 'tout rejeter', 'rejeter tout', 'refuser les cookies', 'refuser et continuer', 'refuser les cookies optionnels', 'cookies nécessaires uniquement', 'uniquement nécessaires', 'accepter uniquement les cookies nécessaires', "n'accepter que les cookies nécessaires", 'je refuse', 'rejeter', "je n'accepte pas"],
-    es: ['rechazar todo', 'rechazar todas', 'rechazar todas las cookies', 'solo necesarias', 'rechazar cookies', 'rechazar las cookies', 'rechazar opcionales', 'rechazar cookies opcionales', 'solo cookies necesarias', 'solo las necesarias', 'solo las cookies necesarias', 'aceptar solo las necesarias', 'aceptar solo necesarias', 'continuar sin aceptar', 'rechazar', 'denegar'],
-    it: ['rifiuta tutti', 'rifiuta tutto', 'rifiuta tutti i cookie', 'solo necessari', 'rifiuta cookie', 'rifiuta i cookie', 'rifiuta tutti i cookies', 'solo cookie necessari', 'solo i cookie necessari', 'solo cookie tecnici', 'accetta solo i necessari', 'accetta solo necessari', 'accetta solo cookie necessari', 'usa solo i cookie necessari', 'continua senza accettare', 'rifiuta', 'rifiuto'],
+    en: ['reject all', 'reject all cookies', 'reject optional cookies', 'decline all', 'deny all', 'only necessary', 'necessary cookies only', 'use necessary cookies only', 'reject', 'decline', 'reject non-essential cookies', 'accept necessary cookies only', 'continue without accepting', 'necessary only', 'essential only', 'only essential', 'only necessary cookies', 'only essential cookies', 'essential cookies only', 'strictly necessary only', 'strictly necessary cookies only', 'use essential cookies only', 'allow necessary cookies only', 'allow essential cookies only', 'accept necessary only', 'accept essential only', 'accept only necessary', 'accept only essential', 'accept only necessary cookies', 'accept only essential cookies', 'accept essential cookies only', 'continue with necessary cookies only', 'continue with essential cookies only', 'reject cookies', 'reject optional', 'reject non-essential', 'reject unnecessary cookies', 'reject additional cookies', 'reject all optional cookies', 'reject all non-essential cookies', 'decline cookies', 'decline all cookies', 'decline optional cookies', 'decline non-essential cookies', 'deny cookies', 'deny all cookies', 'refuse all', 'refuse cookies', 'refuse all cookies', 'disagree to all', 'disagree', 'i disagree', 'do not accept', 'i do not accept', 'do not consent', 'deny', 'refuse', 'continue without agreeing', 'disagree and close', 'allow essential cookies', 'allow necessary cookies', 'allow only necessary', 'allow only essential', 'allow necessary only', 'allow essential only', 'allow only necessary cookies', 'allow only essential cookies', 'allow required cookies only', 'do not accept cookies', 'i do not accept cookies', 'required only', 'only required', 'only required cookies', 'required cookies only', 'essential only cookies', 'accept necessary', 'accept essential', 'accept necessary cookies', 'accept essential cookies', 'accept only required cookies', 'i accept only necessary cookies', 'reject all but necessary', 'reject all non-essential', 'reject non essential', 'reject non-necessary cookies', 'reject all and close', 'deny optional', 'deny non-essential', 'deny non-essential cookies', 'only use essential cookies', 'use only necessary cookies', 'only accept necessary cookies', 'only allow essential cookies', 'only allow necessary cookies', 'continue with only necessary cookies', 'continue without consent', 'no thanks, only necessary cookies', 'i decline', 'i reject', 'i do not agree', "don't accept", 'no thanks', 'no, thanks', 'no, thank you'],
+    de: ['alle ablehnen', 'alles ablehnen', 'nur notwendige cookies', 'nur erforderliche cookies', 'nicht unbedingt erforderliche ablehnen', 'nur erforderliche cookies zulassen', 'nur notwendige cookies zulassen', 'nur essenzielle cookies akzeptieren', 'nur notwendige akzeptieren', 'nur erforderliche akzeptieren', 'alle cookies ablehnen', 'alle cookies verweigern', 'ablehnen', 'weiter ohne einwilligung', 'nur notwendige', 'nur erforderliche', 'nur essenzielle', 'nur essenzielle cookies', 'nur technisch notwendige', 'nur technisch notwendige cookies', 'nur technisch erforderliche cookies', 'nur notwendige cookies akzeptieren', 'nur notwendige cookies verwenden', 'nur notwendige cookies erlauben', 'nur notwendige erlauben', 'nur notwendige zulassen', 'nur erforderliche cookies akzeptieren', 'nur erforderliche cookies verwenden', 'nur essenzielle akzeptieren', 'nur essenzielle cookies erlauben', 'cookies ablehnen', 'optionale cookies ablehnen', 'alle optionalen cookies ablehnen', 'nicht notwendige cookies ablehnen', 'ablehnen und schließen', 'ohne einwilligung fortfahren', 'ohne zustimmung fortfahren', 'weiter ohne zustimmung', 'alle verweigern', 'alles verweigern', 'cookies verweigern', 'verweigern', 'nicht akzeptieren', 'nicht zustimmen', 'technisch notwendige annehmen', 'nur notwendige technologien', 'einwilligung ablehnen', 'nur essentielle', 'nur essentielle cookies', 'nur essentielle cookies akzeptieren', 'nur funktionale cookies', 'nur funktionale cookies akzeptieren', 'nur notwendige cookies annehmen', 'optionale ablehnen', 'fortfahren ohne akzeptieren', 'fortfahren ohne zu akzeptieren', 'notwendige akzeptieren', 'notwendige cookies akzeptieren', 'nur technisch notwendige akzeptieren', 'nur technisch notwendige cookies akzeptieren', 'nur unbedingt erforderliche cookies', 'alle nicht notwendigen cookies ablehnen', 'ohne einwilligung weiter', 'nichts akzeptieren', 'ablehnen und fortfahren', 'ich lehne ab', 'nicht einverstanden', 'nicht erlauben'],
+    ru: ['отклонить все', 'отклонить всё', 'отклонить все cookies', 'отклонить необязательные cookies', 'только необходимые', 'отклонить все файлы cookie', 'отклонить все куки', 'отклонить cookies', 'отклонить необязательные', 'только необходимые cookies', 'только необходимые файлы cookie', 'только обязательные', 'только обязательные cookies', 'принять только необходимые', 'отклонить', 'отказаться', 'принимать только необходимые файлы cookie'],
+    fr: ['tout refuser', 'refuser tous les cookies', 'uniquement les cookies nécessaires', 'continuer sans accepter', 'refuser', 'refuser tout', 'tout rejeter', 'rejeter tout', 'refuser les cookies', 'refuser et continuer', 'refuser les cookies optionnels', 'cookies nécessaires uniquement', 'uniquement nécessaires', 'accepter uniquement les cookies nécessaires', "n'accepter que les cookies nécessaires", 'je refuse', 'rejeter', "je n'accepte pas", 'ne pas accepter et fermer', 'refuser et fermer', 'refuser les cookies non nécessaires', 'refuser les cookies non essentiels', 'utiliser uniquement les cookies nécessaires', 'accepter uniquement les cookies essentiels', 'cookies essentiels uniquement', 'nécessaires uniquement', 'poursuivre sans accepter', 'rejeter tous les cookies', 'tout interdire', 'tout décliner', "je n'accepte rien", 'non merci', 'non, merci', 'décliner'],
+    es: ['rechazar todo', 'rechazar todas', 'rechazar todas las cookies', 'solo necesarias', 'rechazar cookies', 'rechazar las cookies', 'rechazar opcionales', 'rechazar cookies opcionales', 'solo cookies necesarias', 'solo las necesarias', 'solo las cookies necesarias', 'aceptar solo las necesarias', 'aceptar solo necesarias', 'continuar sin aceptar', 'rechazar', 'denegar', 'rechazarlas todas', 'rechazar y cerrar', 'rechazar y continuar', 'denegar todas', 'denegar todo', 'solo usar cookies necesarias', 'aceptar solo cookies necesarias', 'aceptar solo las cookies esenciales', 'solo esenciales', 'solo cookies esenciales', 'rechazar cookies no esenciales', 'no acepto', 'no aceptar', 'declinar'],
+    it: ['rifiuta tutti', 'rifiuta tutto', 'rifiuta tutti i cookie', 'solo necessari', 'rifiuta cookie', 'rifiuta i cookie', 'rifiuta tutti i cookies', 'solo cookie necessari', 'solo i cookie necessari', 'solo cookie tecnici', 'accetta solo i necessari', 'accetta solo necessari', 'accetta solo cookie necessari', 'usa solo i cookie necessari', 'continua senza accettare', 'rifiuta', 'rifiuto', 'accetta solo i cookie essenziali'],
     pt: ['rejeitar todos', 'rejeitar tudo', 'recusar todos', 'recusar tudo', 'rejeitar todos os cookies', 'apenas necessários', 'rejeitar cookies', 'rejeitar cookies opcionais', 'recusar cookies', 'recusar todos os cookies', 'somente necessários', 'apenas cookies necessários', 'somente cookies necessários', 'aceitar apenas necessários', 'continuar sem aceitar', 'rejeitar', 'recusar'],
-    nl: ['alles weigeren', 'alle cookies weigeren', 'alleen noodzakelijke cookies', 'alles afwijzen', 'alle cookies afwijzen', 'cookies weigeren', 'weiger alles', 'weiger alle cookies', 'weiger cookies', 'optionele cookies weigeren', 'alleen noodzakelijk', 'alleen noodzakelijke', 'alleen essentiële cookies', 'accepteer alleen noodzakelijke cookies', 'doorgaan zonder te accepteren', 'weigeren', 'afwijzen'],
-    pl: ['odrzuć wszystkie', 'odrzuć wszystko', 'odrzuć wszystkie pliki cookie', 'tylko niezbędne', 'odrzuć pliki cookie', 'odrzuć cookies', 'odrzuć opcjonalne', 'odrzuć wszystkie cookies', 'tylko niezbędne pliki cookie', 'tylko niezbędne cookies', 'akceptuj tylko niezbędne', 'zaakceptuj tylko niezbędne', 'kontynuuj bez akceptacji', 'odrzuć', 'odmów'],
+    nl: ['alles weigeren', 'alle cookies weigeren', 'alleen noodzakelijke cookies', 'alles afwijzen', 'alle cookies afwijzen', 'cookies weigeren', 'weiger alles', 'weiger alle cookies', 'weiger cookies', 'optionele cookies weigeren', 'alleen noodzakelijk', 'alleen noodzakelijke', 'alleen essentiële cookies', 'accepteer alleen noodzakelijke cookies', 'doorgaan zonder te accepteren', 'weigeren', 'afwijzen', 'alleen functionele cookies', 'alleen vereiste cookies', 'enkel noodzakelijke cookies', 'alle weigeren', 'weiger alle', 'accepteer noodzakelijke cookies', 'geen cookies toestaan', 'doorgaan zonder akkoord te gaan', 'doorgaan zonder toestemming', 'doorgaan zonder cookies', 'niet akkoord', 'ik ga niet akkoord', 'niet accepteren', 'ik weiger', 'weiger'],
+    pl: ['odrzuć wszystkie', 'odrzuć wszystko', 'odrzuć wszystkie pliki cookie', 'tylko niezbędne', 'odrzuć pliki cookie', 'odrzuć cookies', 'odrzuć opcjonalne', 'odrzuć wszystkie cookies', 'tylko niezbędne pliki cookie', 'tylko niezbędne cookies', 'akceptuj tylko niezbędne', 'zaakceptuj tylko niezbędne', 'kontynuuj bez akceptacji', 'odrzuć', 'odmów', 'odrzucenie wszystkich', 'odrzucam wszystkie', 'odrzuć wszystkie pliki cookies', 'odrzuć wszystkie zgody', 'akceptuj niezbędne', 'zezwól tylko na niezbędne', 'tylko wymagane', 'kontynuuj bez wyrażania zgody', 'kontynuuj bez akceptowania', 'nie zgadzam się', 'nie akceptuję', 'nie wyrażam zgody', 'odmowa', 'odmawiam', 'odrzucam'],
     uk: ['відхилити всі', 'відхилити все', 'відхилити всі файли cookie', 'лише необхідні', 'тільки необхідні', 'відхилити всі cookies', 'відхилити cookies', 'лише необхідні файли cookie', 'тільки необхідні файли cookie', 'прийняти лише необхідні', 'прийняти тільки необхідні', 'відхилити', 'відмовитися'],
     cs: ['odmítnout vše', 'odmítnout všechny', 'pouze nezbytné', 'odmítnout cookies', 'odmítnout volitelné', 'pouze nezbytné cookies', 'pouze nutné', 'pouze nutné cookies', 'jen nezbytné', 'přijmout pouze nezbytné', 'povolit pouze nezbytné', 'odmítnout'],
     sk: ['odmietnuť všetko', 'odmietnuť všetky', 'iba nevyhnutné', 'odmietnuť cookies', 'iba nevyhnutné cookies', 'len nevyhnutné', 'len nevyhnutné cookies', 'prijať iba nevyhnutné', 'odmietnuť'],
@@ -171,6 +171,7 @@
     'refuser', 'rejeter', 'je refuse', "je n'accepte pas", 'refuser et continuer', 'rechazar', 'denegar', 'rifiuta', 'rifiuto',
     'rejeitar', 'recusar', 'weigeren', 'afwijzen', 'odrzuć', 'odmów', 'відхилити', 'відмовитися', 'odmítnout', 'odmietnuť',
     'avvisa', 'neka', 'avvis', 'avslå', 'afvis', 'afslå', 'hylkää', 'reddet', 'respinge', 'refuză', 'elutasítom', 'elutasítás', 'απόρριψη',
+    'i decline', 'i reject', 'i do not agree', "don't accept", 'no thanks', 'no, thanks', 'no, thank you', 'ablehnen und fortfahren', 'ich lehne ab', 'nicht einverstanden', 'nicht erlauben', 'disagree and close', 'continue without agreeing', 'non merci', 'non, merci', 'décliner', 'no acepto', 'no aceptar', 'declinar', 'rechazar y cerrar', 'rechazar y continuar', 'refuser et fermer', 'ne pas accepter et fermer', 'nichts akzeptieren', "je n'accepte rien", 'niet akkoord', 'ik ga niet akkoord', 'niet accepteren', 'ik weiger', 'weiger', 'nie zgadzam się', 'nie akceptuję', 'nie wyrażam zgody', 'odmowa', 'odmawiam', 'odrzucam', 'required only', 'only required', 'accept necessary', 'accept essential',
   ].map(normalize));
   const cookieWords = /cook[iİ]es?|куки|кукі|ciastecz|eväste|informasjonskaps|süti|çerez|μπισκ[όο]τ|kakor/iu;
   // Stems of “we use cookies” in the remaining languages. \b does not work next to non-Latin letters.
@@ -206,7 +207,7 @@
   // Last check before a click: a vendor may reuse a known rejection selector for its acceptance button.
   // Words are written as normalize() returns them: lowercase, Greek without accents, Turkish ı as i.
   const acknowledgements = new Set([
-    'ok', 'okay', 'yes', 'got it', 'i understand', 'consent', 'i consent', 'ja', 'verstanden', 'alles klar', 'oui', "j'ai compris",
+    'ok', 'okay', 'yes', 'got it', "that's ok", "that's fine", 'sounds good', 'vale', 'w porządku', 'in ordnung', 'i understand', 'consent', 'i consent', 'ja', 'verstanden', 'alles klar', 'oui', "j'ai compris",
     'sí', 'entendido', 'sì', 'ho capito', 'sim', 'entendi', 'да', 'ок', 'понятно', 'хорошо', 'так', 'зрозуміло', 'rozumiem', 'tak',
     'rozumím', 'jag förstår', 'jeg forstår', 'selvä', 'tamam', 'evet', 'am înțeles', 'rendben', 'ενταξει', 'begrepen',
   ].map(normalize));
@@ -216,6 +217,10 @@
     'toesta', 'akkoord', 'akcept', 'zgadzam', 'zezw', 'přijm', 'souhlas', 'povol', 'prija', 'súhlas', 'godkänn', 'tillåt',
     'godta', 'aksepter', 'tillat', 'tillad', 'samtykk', 'hyväksy', 'salli', 'kabul', 'onayl', 'izin ver', 'elfogad', 'engedély',
     'hozzájárul', 'αποδοχ', 'αποδεχ', 'συμφων', 'επιτρ',
+    'consent', 'consens', 'einwillig', 'stimme .*zu$', 'stimme zu', 'toestem', 'aanvaard', '^sta .*toe$', 'zgod', "d'accord", 'de acuerdo',
+    'enable', 'aktivier', 'activ', 'recommended', 'empfohlen', 'recommandé', 'recomendad', 'aanbevolen', 'raccomandat',
+    '(?:select|confirm) all', 'alle.* (?:auswählen|bestätigen)', 'alles (?:auswählen|selecteren)', 'potwierdzam wszystkie',
+    'understood', 'verstanden', 'compris', 'je comprends', 'begrepen', 'begrijp', 'zrozumia',
   ].join('|'), 'u');
   // Refusing or limiting words turn the phrase into a refusal: “do not accept”, “accept only necessary”.
   const limitStems = new RegExp([
@@ -225,19 +230,29 @@
     'несоглас', 'відхил', 'відмов', 'необхідн', 'weiger', 'afwij', 'noodzak', 'odrzu', 'odmów', 'niezbędn', 'odmít', 'nezbytn', 'nutn', 'nesouhlas',
     'odmiet', 'nevyhnut', 'nesúhlas', 'avvis', 'neka', 'nödvändig', 'avslå', 'afvis', 'afslå', 'nødvendig', 'hylkää', 'välttämät',
     'reddet', 'gerekli', 'zorunlu', 'etmiyor', 'respinge', 'refuz', 'necesare', 'elutasít', 'szükséges', 'απορριψ', 'απαραιτητ',
+    'essen[zt]iël', 'techni', 'tecnic', 'técnic', 'fun[ck]tion', 'funcional', 'basi[cs]', 'minima', 'beperkt', 'dea[ck]tiv', 'désactiv', 'desactiv', 'disattiv',
     // “en” and “nu” are negations here but ordinary words in Dutch, so match them only with the verb.
     'en hyväksy', 'en salli', 'nu accept(?!er)',
   ].join('|'), 'u');
+  const affirmations = new Set(['ok', 'okay', 'oké', 'yes', 'ja', 'oui', 'sí', 'sì', 'sim', 'tak', 'да', 'evet', 'ano', 'kyllä']);
   const limitWords = new Set([
-    'only', 'not', "don't", 'no', 'deny', 'nicht', 'nur', 'ohne', 'keine', 'sans', 'pas', 'ne', 'solo', 'sólo', 'sin', 'non', 'senza',
+    'only', 'not', "don't", 'dont', 'nichts', 'geen', 'nee', 'nein', 'δε', 'no', 'deny', 'nicht', 'nur', 'ohne', 'keine', 'sans', 'pas', 'ne', 'solo', 'sólo', 'sin', 'non', 'senza',
     'apenas', 'somente', 'sem', 'não', 'не', 'без', 'только', 'лише', 'тільки', 'niet', 'zonder', 'alleen', 'nie', 'bez', 'tylko',
     'pouze', 'jen', 'iba', 'len', 'inte', 'utan', 'endast', 'bara', 'ikke', 'uten', 'uden', 'kun', 'bare', 'vain', 'ilman', 'älä', 'etme',
     'yalnizca', 'sadece', 'olmadan', 'doar', 'fără', 'nem', 'csak', 'nélkül', 'δεν', 'μη', 'μονο', 'χωρις',
   ].map(normalize));
+  const paidStems = /subscri|abbonat|abbonar|abonn|suscrib|assinar|subscrev|purchase|pay |buy |pagar|payer|bezahl|kaufen|betalen|registrar|abonament|subskry|zapłać|подпис|підпис|předplat|predplat|prenumer|abonelik/u;
   // Long labels are descriptions rather than button names, so they prove nothing.
-  const isAcceptance = button => buttonLabels(button).some(label => !rejectLabels.has(label) && label.length <= 80 &&
-    (acknowledgements.has(label) || (acceptStems.test(label) && !limitStems.test(label) &&
-      !label.split(/[^\p{L}']+/u).some(word => limitWords.has(word) || word.startsWith("n'")))));
+  const isUnwanted = button => buttonLabels(button).some(label => {
+    if (rejectLabels.has(label) || label.length > 80) return false;
+    if (acknowledgements.has(label)) return true;
+    // “Reject and subscribe” leads to a paid offer or registration, not to a plain refusal.
+    if (paidStems.test(label)) return true;
+    const phrase = label.replace(/non-(?:essential|necessary)/gu, '');
+    const words = phrase.split(/[^\p{L}']+/u).filter(Boolean);
+    return (acceptStems.test(label) || affirmations.has(words[0])) && !limitStems.test(phrase) &&
+      !words.some(word => limitWords.has(word) || word.startsWith("n'"));
+  });
   const isGenericContainer = el => {
     if (el === document.body || el === document.documentElement || !visible(el)) return false;
     const text = el.innerText || el.textContent || '';
@@ -325,9 +340,9 @@
       diagnostics.blocked++;
       return false;
     }
-    if (isAcceptance(button)) {
+    if (isUnwanted(button)) {
       diagnostics.guarded++;
-      log('Skipped a control labelled as acceptance', button);
+      log('Skipped a control labelled as acceptance or subscription', button);
       return false;
     }
     const prior = attempts.get(button) || { count: 0, time: 0 };
@@ -497,7 +512,7 @@
       for (const button of buttons) controls.add(button);
     }
     for (const button of controls) {
-      if (isAcceptance(button)) diagnostics.guarded++;
+      if (isUnwanted(button)) diagnostics.guarded++;
       else if (button.disabled || button.getAttribute('aria-disabled') === 'true' || (attempts.get(button)?.count || 0) >= 2) diagnostics.blocked++;
     }
   };

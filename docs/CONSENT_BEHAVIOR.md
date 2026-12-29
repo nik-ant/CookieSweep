@@ -12,6 +12,14 @@ Controls must be visible, enabled, and outside an inert ancestor. Each control c
 
 Visible dialogs mentioning cookies can be matched without a vendor-specific selector. Elements with cookie or consent IDs are considered only when they are floating, modal, or have a banner-like ID; large page containers are excluded. Generic matches are used only to click an exact rejection label and are never visually hidden. They do not open preference panels or change toggles.
 
+The short labels “Reject”, “Decline”, “Ablehnen”, and “Refuser” are also common in invitations, calls, and terms. In a dialog without a known selector they are clicked only if the dialog's ID or class refers to cookies, consent, or GDPR, or its text (up to 3,000 characters) says that cookies are used or stored.
+
+## When you manage cookies yourself
+
+CookieSweep stops on the current page when you click a cookie-related control, such as “Cookie settings”, or anything inside a cookie dialog. After its rejection click makes a banner or control disappear, your next click anywhere also stops it, because settings buttons are not always recognizable by name. A banner hidden by visual fallback is shown again when processing stops. Reload the page to resume.
+
+Only clicks in the same document are seen. If a website opens its settings in a frame or on a separate consent page, the script running there cannot tell that you opened them.
+
 Additional direct rules recognize iubenda rejection buttons and CookieConsent's `data-cc="accept-necessary"` action. Their implementations can still vary between websites.
 
 ## YouTube and Bahn
@@ -30,7 +38,7 @@ Selector references: [uBlock Origin's Google consent rules](https://github.com/u
 
 ## Dynamic content and frames
 
-MutationObserver queues changed subtrees and their nearest consent containers instead of scanning the entire document after each mutation. Scan starts are throttled to approximately 500 milliseconds. Large bursts of queued scopes are collapsed into one document scan. Visible containers receive short-lived retry scans.
+MutationObserver queues changed subtrees and their nearest consent containers instead of scanning the entire document after each mutation. Attribute and text changes are ignored unless they can affect a possible consent container or rejection control, so animations do not cause scans. Scan starts are throttled to approximately 500 milliseconds. Large bursts of queued scopes are collapsed into one document scan; while bursts of unrelated content continue, the interval between these scans grows to 4 seconds. A possible banner ends that wait. Visible containers receive short-lived retry scans.
 
 Late-attached shadow roots need a fallback search because attaching a shadow root does not itself produce a normal child-list mutation. The fallback runs after 5, 10, 20, and 40 seconds, then at intervals of 60 seconds. It starts again when the page becomes visible. Full document scans can also occur during banner retries or large mutation bursts; this is not a promise of zero full-page scans.
 
@@ -40,7 +48,7 @@ Closed shadow roots are inaccessible. Tampermonkey may run the script independen
 
 ## Visual fallback
 
-Visual fallback is disabled by default. When enabled, it hides a recognized banner that has been observed for at least six seconds if no rejection control was clicked in that root during the current scan. It changes the container's display style; it does not set consent preferences or verify a previous rejection.
+Visual fallback is disabled by default. When enabled, it hides a recognized banner that has been observed for at least six seconds if no rejection control was clicked in that root during the current scan. It does not act after a successful rejection click, or on a vendor wrapper without visible controls. It changes the container's display style; it does not set consent preferences or verify a previous rejection.
 
 Diagnostics distinguishes visual hiding from a rejection click or a disappearing control. Even a disappearing banner is reported with refusal unverified.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CookieSweep
 // @namespace    cookiesweep.local
-// @version      2.3.0
+// @version      2.4.0
 // @author       CookieSweep contributors
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij4KICA8dGl0bGU+Q29va2llU3dlZXAg4oCUIHNtaWxpbmcgY29va2llPC90aXRsZT4KICA8cGF0aCBkPSJNNTUgMzJjMiA1LTEgOS00IDEyLTEgNS01IDgtMTAgOS00IDQtOSA0LTEzIDItNSAxLTEwLTEtMTItNS01LTItOC02LTgtMTEtMy00LTMtOSAwLTEzIDAtNSAzLTkgOC0xMSAyLTQgNy02IDEyLTUgNC0yIDktMiAxMyAxIDUgMCA5IDMgMTAgOCA0IDMgNiA4IDQgMTNaIiBmaWxsPSIjZDY5NzUwIiBzdHJva2U9IiM4NjUyMmUiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTUxIDI5YzIgNCAwIDgtMyAxMS0xIDUtNCA3LTkgOC0zIDMtNyA0LTExIDItNCAxLTgtMS0xMC00LTQtMi02LTUtNi05LTItNC0yLTggMS0xMSAwLTQgMy03IDctOSAyLTMgNi01IDEwLTQgNC0yIDgtMSAxMSAxIDQgMCA3IDMgOCA3IDMgMiA0IDUgMiA4WiIgZmlsbD0iI2Y1Y2I4MyIvPgogIDxnIGZpbGw9IiM4MTUwMzEiPgogICAgPHBhdGggZD0ibTIxIDE5IDQtMiAzIDMtMiA0LTUtMVoiLz4KICAgIDxwYXRoIGQ9Im0zOSAyMCA0LTIgMyAzLTIgNC00LTFaIi8+CiAgICA8cGF0aCBkPSJtMTUgMzEgNC0yIDIgNC0zIDMtNC0yWiIvPgogICAgPHBhdGggZD0ibTQzIDM5IDQtMiAzIDMtMiA0LTQtMVoiLz4KICAgIDxwYXRoIGQ9Im0yMiA0NCA0LTIgMyAzLTIgNC00LTFaIi8+CiAgPC9nPgogIDxnIGZpbGw9IiM0YzMwMjciPjxlbGxpcHNlIGN4PSIyNSIgY3k9IjMyIiByeD0iMi40IiByeT0iMy4yIi8+PGVsbGlwc2UgY3g9IjM5IiBjeT0iMzIiIHJ4PSIyLjQiIHJ5PSIzLjIiLz48L2c+CiAgPGcgZmlsbD0iI2ZmZjllOSI+PGNpcmNsZSBjeD0iMjUuNyIgY3k9IjMwLjkiIHI9Ii44Ii8+PGNpcmNsZSBjeD0iMzkuNyIgY3k9IjMwLjkiIHI9Ii44Ii8+PC9nPgogIDxnIGZpbGw9IiNlZDk4OTAiIG9wYWNpdHk9Ii44Ij48ZWxsaXBzZSBjeD0iMjEiIGN5PSIzNyIgcng9IjMuNiIgcnk9IjIiLz48ZWxsaXBzZSBjeD0iNDMiIGN5PSIzNyIgcng9IjMuNiIgcnk9IjIiLz48L2c+CiAgPHBhdGggZD0iTTI4IDM4cTQgNSA4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRjMzAyNyIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxnIGZpbGw9IiNmZmUzYWQiPjxjaXJjbGUgY3g9IjMyIiBjeT0iMTgiIHI9IjEuMyIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMjUiIHI9IjEiLz48Y2lyY2xlIGN4PSIzNCIgY3k9IjQ2IiByPSIxLjMiLz48L2c+Cjwvc3ZnPgo=
 // @description  Reject optional cookies; optionally hide recognized consent banners.
@@ -20,7 +20,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '2.3.0';
+  const VERSION = '2.4.0';
   const defaults = { enabled: true, visualFallback: false, debug: false, excluded: [] };
   const loadSettings = () => {
     const stored = GM_getValue('cookiesweep.settings', {});
@@ -103,12 +103,23 @@
     '[data-cookiebanner="reject_button"]', '#truste-consent-required', '.osano-cm-denyAll',
     '#tarteaucitronAllDenied2', '#tarteaucitronAllDenied', '[data-cc="deny"]',
     '[data-cc="accept-necessary"]', 'button.iubenda-cs-reject-btn',
+    '#cc-main .cm__btn[data-role="necessary"]', '.cky-consent-container [data-cky-tag="reject-button"]', '#cky-btn-reject',
+    '#cmpbox .cmpboxbtnno', '.klaro .cn-decline', '#shopify-pc__banner__btn-decline',
+    '#dux-privacy [data-component-name="reject"]', '#hs-eu-decline-button',
+    '.brlbs-btn-accept-only-essential', 'a[data-cookie-refuse]', '#cookiescript_reject',
+    '#cookie-notice #cn-refuse-cookie', '#gdpr-cookie-consent-bar #cookie_action_reject',
+    '.moove-gdpr-infobar-reject-btn', '[data-tid="banner-decline"]',
+    // Checked further in directControls.
+    '.sp_choice_type_13', '[data-action-type="deny"]',
   ];
   const bannerSelectors = [
     '#onetrust-banner-sdk', '#onetrust-consent-sdk', '#CybotCookiebotDialog', '#didomi-host',
     '.cmplz-cookiebanner', '#usercentrics-root', '.osano-cm-window', '#tarteaucitronRoot',
     '#cookie-banner', '#cookie-consent', '.cookie-banner', '.cookie-consent-banner',
-    '[data-testid="cookie-banner"]',
+    '[data-testid="cookie-banner"]', '#usercentrics-cmp-ui', '#cc-main .cm', '#qc-cmp2-container',
+    '.cky-consent-container', '#cky-consent', '#cmpbox', '.klaro .cookie-notice', '#shopify-pc__banner',
+    '#hs-eu-cookie-confirmation', '#BorlabsCookieBox', '#cookiescript_injected', '#cookie-notice',
+    '#gdpr-cookie-consent-bar', '#moove_gdpr_cookie_info_bar', '#termly-code-snippet-support',
   ];
   const siteContainers = [
     ...(googleSearchHost ? ['#CXQnmb', '[data-consent-dialog]'] : []),
@@ -128,33 +139,42 @@
   // Uppercase text loses Greek accents and the Turkish dotted/dotless i distinction, so fold both.
   const foldCase = value => value.toLowerCase().normalize('NFD').replace(/(\p{Script=Greek})\u0301/gu, '$1')
     .replace(/i\u0307/gu, 'i').replace(/ı/gu, 'i').normalize('NFKC');
-  const normalize = value => foldCase(value.normalize('NFKC')).replace(/\s+/gu, ' ').trim().replace(/[.!]+$/u, '').trim();
+  const normalize = value => foldCase(value.normalize('NFKC')).replace(/\s+/gu, ' ').trim().replace(/’/gu, "'").replace(/[\s.!→›»>×✕]+$/u, '');
   const labelsByLanguage = {
-    en: ['reject all', 'reject all cookies', 'reject optional cookies', 'decline all', 'deny all', 'only necessary', 'necessary cookies only', 'use necessary cookies only', 'reject', 'decline', 'reject non-essential cookies', 'accept necessary cookies only', 'continue without accepting'],
-    de: ['alle ablehnen', 'alles ablehnen', 'nur notwendige cookies', 'nur erforderliche cookies', 'nicht unbedingt erforderliche ablehnen', 'nur erforderliche cookies zulassen', 'nur notwendige cookies zulassen', 'nur essenzielle cookies akzeptieren', 'nur notwendige akzeptieren', 'nur erforderliche akzeptieren', 'alle cookies ablehnen', 'alle cookies verweigern', 'ablehnen', 'weiter ohne einwilligung'],
-    ru: ['отклонить все', 'отклонить всё', 'отклонить все cookies', 'отклонить необязательные cookies', 'только необходимые'],
-    fr: ['tout refuser', 'refuser tous les cookies', 'uniquement les cookies nécessaires', 'continuer sans accepter', 'refuser'],
-    es: ['rechazar todo', 'rechazar todas', 'rechazar todas las cookies', 'solo necesarias'],
-    it: ['rifiuta tutti', 'rifiuta tutto', 'rifiuta tutti i cookie', 'solo necessari'],
-    pt: ['rejeitar todos', 'rejeitar tudo', 'recusar todos', 'recusar tudo', 'rejeitar todos os cookies', 'apenas necessários'],
-    nl: ['alles weigeren', 'alle cookies weigeren', 'alleen noodzakelijke cookies'],
-    pl: ['odrzuć wszystkie', 'odrzuć wszystko', 'odrzuć wszystkie pliki cookie', 'tylko niezbędne'],
-    uk: ['відхилити всі', 'відхилити все', 'відхилити всі файли cookie', 'лише необхідні', 'тільки необхідні'],
-    cs: ['odmítnout vše', 'odmítnout všechny', 'pouze nezbytné'],
-    sk: ['odmietnuť všetko', 'odmietnuť všetky', 'iba nevyhnutné'],
-    sv: ['avvisa alla', 'neka alla', 'endast nödvändiga'],
-    nb: ['avvis alle', 'kun nødvendige', 'bare nødvendige'],
-    da: ['afvis alle', 'kun nødvendige'],
-    fi: ['hylkää kaikki', 'vain välttämättömät'],
-    tr: ['tümünü reddet', 'hepsini reddet', 'yalnızca gerekli çerezler'],
-    ro: ['respinge toate', 'refuză toate', 'doar cele necesare'],
-    hu: ['összes elutasítása', 'az összes elutasítása', 'csak a szükségesek'],
-    el: ['απόρριψη όλων', 'μόνο απαραίτητα'],
+    en: ['reject all', 'reject all cookies', 'reject optional cookies', 'decline all', 'deny all', 'only necessary', 'necessary cookies only', 'use necessary cookies only', 'reject', 'decline', 'reject non-essential cookies', 'accept necessary cookies only', 'continue without accepting', 'necessary only', 'essential only', 'only essential', 'only necessary cookies', 'only essential cookies', 'essential cookies only', 'strictly necessary only', 'strictly necessary cookies only', 'use essential cookies only', 'allow necessary cookies only', 'allow essential cookies only', 'accept necessary only', 'accept essential only', 'accept only necessary', 'accept only essential', 'accept only necessary cookies', 'accept only essential cookies', 'accept essential cookies only', 'continue with necessary cookies only', 'continue with essential cookies only', 'reject cookies', 'reject optional', 'reject non-essential', 'reject unnecessary cookies', 'reject additional cookies', 'reject all optional cookies', 'reject all non-essential cookies', 'decline cookies', 'decline all cookies', 'decline optional cookies', 'decline non-essential cookies', 'deny cookies', 'deny all cookies', 'refuse all', 'refuse cookies', 'refuse all cookies', 'disagree to all', 'disagree', 'i disagree', 'do not accept', 'i do not accept', 'do not consent', 'deny', 'refuse'],
+    de: ['alle ablehnen', 'alles ablehnen', 'nur notwendige cookies', 'nur erforderliche cookies', 'nicht unbedingt erforderliche ablehnen', 'nur erforderliche cookies zulassen', 'nur notwendige cookies zulassen', 'nur essenzielle cookies akzeptieren', 'nur notwendige akzeptieren', 'nur erforderliche akzeptieren', 'alle cookies ablehnen', 'alle cookies verweigern', 'ablehnen', 'weiter ohne einwilligung', 'nur notwendige', 'nur erforderliche', 'nur essenzielle', 'nur essenzielle cookies', 'nur technisch notwendige', 'nur technisch notwendige cookies', 'nur technisch erforderliche cookies', 'nur notwendige cookies akzeptieren', 'nur notwendige cookies verwenden', 'nur notwendige cookies erlauben', 'nur notwendige erlauben', 'nur notwendige zulassen', 'nur erforderliche cookies akzeptieren', 'nur erforderliche cookies verwenden', 'nur essenzielle akzeptieren', 'nur essenzielle cookies erlauben', 'cookies ablehnen', 'optionale cookies ablehnen', 'alle optionalen cookies ablehnen', 'nicht notwendige cookies ablehnen', 'ablehnen und schließen', 'ohne einwilligung fortfahren', 'ohne zustimmung fortfahren', 'weiter ohne zustimmung', 'alle verweigern', 'alles verweigern', 'cookies verweigern', 'verweigern', 'nicht akzeptieren', 'nicht zustimmen'],
+    ru: ['отклонить все', 'отклонить всё', 'отклонить все cookies', 'отклонить необязательные cookies', 'только необходимые', 'отклонить все файлы cookie', 'отклонить все куки', 'отклонить cookies', 'отклонить необязательные', 'только необходимые cookies', 'только необходимые файлы cookie', 'только обязательные', 'только обязательные cookies', 'принять только необходимые', 'отклонить', 'отказаться'],
+    fr: ['tout refuser', 'refuser tous les cookies', 'uniquement les cookies nécessaires', 'continuer sans accepter', 'refuser', 'refuser tout', 'tout rejeter', 'rejeter tout', 'refuser les cookies', 'refuser et continuer', 'refuser les cookies optionnels', 'cookies nécessaires uniquement', 'uniquement nécessaires', 'accepter uniquement les cookies nécessaires', "n'accepter que les cookies nécessaires", 'je refuse', 'rejeter', "je n'accepte pas"],
+    es: ['rechazar todo', 'rechazar todas', 'rechazar todas las cookies', 'solo necesarias', 'rechazar cookies', 'rechazar las cookies', 'rechazar opcionales', 'rechazar cookies opcionales', 'solo cookies necesarias', 'solo las necesarias', 'solo las cookies necesarias', 'aceptar solo las necesarias', 'aceptar solo necesarias', 'continuar sin aceptar', 'rechazar', 'denegar'],
+    it: ['rifiuta tutti', 'rifiuta tutto', 'rifiuta tutti i cookie', 'solo necessari', 'rifiuta cookie', 'rifiuta i cookie', 'rifiuta tutti i cookies', 'solo cookie necessari', 'solo i cookie necessari', 'solo cookie tecnici', 'accetta solo i necessari', 'accetta solo necessari', 'accetta solo cookie necessari', 'usa solo i cookie necessari', 'continua senza accettare', 'rifiuta', 'rifiuto'],
+    pt: ['rejeitar todos', 'rejeitar tudo', 'recusar todos', 'recusar tudo', 'rejeitar todos os cookies', 'apenas necessários', 'rejeitar cookies', 'rejeitar cookies opcionais', 'recusar cookies', 'recusar todos os cookies', 'somente necessários', 'apenas cookies necessários', 'somente cookies necessários', 'aceitar apenas necessários', 'continuar sem aceitar', 'rejeitar', 'recusar'],
+    nl: ['alles weigeren', 'alle cookies weigeren', 'alleen noodzakelijke cookies', 'alles afwijzen', 'alle cookies afwijzen', 'cookies weigeren', 'weiger alles', 'weiger alle cookies', 'weiger cookies', 'optionele cookies weigeren', 'alleen noodzakelijk', 'alleen noodzakelijke', 'alleen essentiële cookies', 'accepteer alleen noodzakelijke cookies', 'doorgaan zonder te accepteren', 'weigeren', 'afwijzen'],
+    pl: ['odrzuć wszystkie', 'odrzuć wszystko', 'odrzuć wszystkie pliki cookie', 'tylko niezbędne', 'odrzuć pliki cookie', 'odrzuć cookies', 'odrzuć opcjonalne', 'odrzuć wszystkie cookies', 'tylko niezbędne pliki cookie', 'tylko niezbędne cookies', 'akceptuj tylko niezbędne', 'zaakceptuj tylko niezbędne', 'kontynuuj bez akceptacji', 'odrzuć', 'odmów'],
+    uk: ['відхилити всі', 'відхилити все', 'відхилити всі файли cookie', 'лише необхідні', 'тільки необхідні', 'відхилити всі cookies', 'відхилити cookies', 'лише необхідні файли cookie', 'тільки необхідні файли cookie', 'прийняти лише необхідні', 'прийняти тільки необхідні', 'відхилити', 'відмовитися'],
+    cs: ['odmítnout vše', 'odmítnout všechny', 'pouze nezbytné', 'odmítnout cookies', 'odmítnout volitelné', 'pouze nezbytné cookies', 'pouze nutné', 'pouze nutné cookies', 'jen nezbytné', 'přijmout pouze nezbytné', 'povolit pouze nezbytné', 'odmítnout'],
+    sk: ['odmietnuť všetko', 'odmietnuť všetky', 'iba nevyhnutné', 'odmietnuť cookies', 'iba nevyhnutné cookies', 'len nevyhnutné', 'len nevyhnutné cookies', 'prijať iba nevyhnutné', 'odmietnuť'],
+    sv: ['avvisa alla', 'neka alla', 'endast nödvändiga', 'avvisa alla cookies', 'neka alla cookies', 'avvisa cookies', 'endast nödvändiga cookies', 'endast nödvändiga kakor', 'bara nödvändiga', 'bara nödvändiga cookies', 'godkänn endast nödvändiga', 'acceptera endast nödvändiga', 'avvisa', 'neka'],
+    nb: ['avvis alle', 'kun nødvendige', 'bare nødvendige', 'avvis alle cookies', 'avvis alle informasjonskapsler', 'avslå alle', 'kun nødvendige informasjonskapsler', 'bare nødvendige informasjonskapsler', 'godta kun nødvendige', 'godta bare nødvendige', 'avvis', 'avslå'],
+    da: ['afvis alle', 'kun nødvendige', 'afvis alle cookies', 'afvis cookies', 'afslå alle', 'kun nødvendige cookies', 'accepter kun nødvendige', 'tillad kun nødvendige', 'afvis', 'afslå'],
+    fi: ['hylkää kaikki', 'vain välttämättömät', 'hylkää kaikki evästeet', 'hylkää evästeet', 'vain välttämättömät evästeet', 'hyväksy vain välttämättömät', 'salli vain välttämättömät', 'hylkää'],
+    tr: ['tümünü reddet', 'hepsini reddet', 'yalnızca gerekli çerezler', 'tüm çerezleri reddet', 'çerezleri reddet', 'yalnızca gerekli', 'yalnızca zorunlu çerezler', 'sadece gerekli çerezler', 'sadece zorunlu çerezler', 'reddet'],
+    ro: ['respinge toate', 'refuză toate', 'doar cele necesare', 'respinge tot', 'refuză tot', 'respinge toate cookie-urile', 'doar necesare', 'doar cookie-uri necesare', 'acceptă doar necesare', 'respinge', 'refuză'],
+    hu: ['összes elutasítása', 'az összes elutasítása', 'csak a szükségesek', 'mindet elutasítom', 'mindent elutasít', 'összes süti elutasítása', 'csak a szükséges sütik', 'csak a szükségeseket', 'elutasítom', 'elutasítás'],
+    el: ['απόρριψη όλων', 'μόνο απαραίτητα', 'απόρριψη όλων των cookies', 'απόρριψη cookies', 'μόνο τα απαραίτητα', 'μόνο απαραίτητα cookies', 'αποδοχή μόνο των απαραίτητων', 'απόρριψη'],
   };
   const rejectLabels = new Set(Object.values(labelsByLanguage).flat().map(normalize));
   // Also common in unrelated dialogs (invitations, calls, terms), so these need evidence of a consent prompt.
-  const ambiguousLabels = new Set(['reject', 'decline', 'ablehnen', 'refuser'].map(normalize));
+  const ambiguousLabels = new Set([
+    'reject', 'decline', 'deny', 'refuse', 'disagree', 'i disagree', 'do not accept', 'i do not accept', 'do not consent',
+    'ablehnen', 'verweigern', 'nicht akzeptieren', 'nicht zustimmen', 'ablehnen und schließen', 'отклонить', 'отказаться',
+    'refuser', 'rejeter', 'je refuse', "je n'accepte pas", 'refuser et continuer', 'rechazar', 'denegar', 'rifiuta', 'rifiuto',
+    'rejeitar', 'recusar', 'weigeren', 'afwijzen', 'odrzuć', 'odmów', 'відхилити', 'відмовитися', 'odmítnout', 'odmietnuť',
+    'avvisa', 'neka', 'avvis', 'avslå', 'afvis', 'afslå', 'hylkää', 'reddet', 'respinge', 'refuză', 'elutasítom', 'elutasítás', 'απόρριψη',
+  ].map(normalize));
   const cookieWords = /cook[iİ]es?|куки|кукі|ciastecz|eväste|informasjonskaps|süti|çerez|μπισκ[όο]τ|kakor/iu;
+  // Stems of “we use cookies” in the remaining languages. \b does not work next to non-Latin letters.
+  const useStems = 'использу|використов|utiliz|usamos|usiamo|gebruik|używa|wykorzyst|stosuj|použív|använd|bruger|bruker|anvend|käyt|kullan|folosi|használ|χρησιμοποι';
+  const cookieUseStems = new RegExp(`(?:${useStems})[^.!?]{0,80}(?:${cookieWords.source})|(?:${cookieWords.source})[^.!?]{0,80}(?:${useStems})`, 'iu');
   const consentNames = /cookie|consent|gdpr/iu;
   const cookieUse = /\b(?:us(?:e[sd]?|ing)|stor(?:e[sd]?|ing)|sets?|plac(?:e[sd]?|ing)|verwende\p{L}*|nutz\p{L}*|setz\p{L}*|speicher\p{L}*|einsatz|utilis\p{L}*|dépos\p{L}*|stock\p{L}*)(?!\p{L})[^.!?]{0,80}\bcookies?\b|\bcookies?\b[^.!?]{0,80}\b(?:used|stored|verwendet|genutzt|gesetzt|gespeichert|utilisés|déposés)(?!\p{L})/iu;
   const select = (scope, selector) => [
@@ -189,11 +209,18 @@
       ['fixed', 'sticky'].includes(getComputedStyle(el).position) ||
       /banner|notice|popup|modal|layer|dialog/iu.test(el.id);
   };
+  const directControls = scope => select(scope, directSelectors).filter(button => {
+    // Sourcepoint: choice 9 is a paid subscription, so refusing there does not close the wall.
+    if (button.matches('.sp_choice_type_13')) return !button.getRootNode().querySelector('.sp_choice_type_9');
+    // The attribute is too generic outside the Usercentrics shadow root.
+    if (button.matches('[data-action-type="deny"]')) return button.getRootNode().host?.id === 'usercentrics-cmp-ui';
+    return true;
+  });
   const isConsentPrompt = container => {
     if (container === document || container.matches(knownBannerSelector)) return true;
     if (consentNames.test(`${container.id} ${container.getAttribute('class') || ''}`)) return true;
     const text = container.innerText || container.textContent || '';
-    return text.length <= 3000 && cookieUse.test(text);
+    return text.length <= 3000 && (cookieUse.test(text) || cookieUseStems.test(text));
   };
   const rejectButtons = container => {
     const labelled = select(container, buttonSelector).map(button => [button, rejectLabel(button)]).filter(([, label]) => label);
@@ -389,10 +416,15 @@
   const platformPatterns = {
     OneTrust: '#onetrust-consent-sdk, #onetrust-banner-sdk',
     Cookiebot: '#CybotCookiebotDialog', Didomi: '#didomi-host',
-    Complianz: '.cmplz-cookiebanner', Usercentrics: '#usercentrics-root, [data-testid="uc-deny-all-button"]',
+    Complianz: '.cmplz-cookiebanner', Usercentrics: '#usercentrics-root, #usercentrics-cmp-ui, [data-testid="uc-deny-all-button"]',
     Osano: '.osano-cm-window', tarteaucitron: '#tarteaucitronRoot',
     iubenda: '#iubenda-cs-banner, button.iubenda-cs-reject-btn',
-    CookieConsent: '[data-cc="accept-necessary"]',
+    CookieConsent: '#cc-main, [data-cc="accept-necessary"]', Quantcast: '#qc-cmp2-container',
+    Sourcepoint: '.sp_choice_type_11, .sp_choice_type_13, [id^="sp_message_container_"]',
+    CookieYes: '.cky-consent-container, #cky-consent', Consentmanager: '#cmpbox', Klaro: '.klaro',
+    Shopify: '#shopify-pc__banner, #dux-privacy', HubSpot: '#hs-eu-cookie-confirmation',
+    Borlabs: '#BorlabsCookieBox, .brlbs-cmpnt-dialog', 'Cookie-Script': '#cookiescript_injected', 'Cookie Notice': '#cookie-notice',
+    'WP Cookie Notice': '#gdpr-cookie-consent-bar', Moove: '#moove_gdpr_cookie_info_bar', Termly: '#termly-code-snippet-support',
     ...(googleSearchHost ? { 'Google Search': '#CXQnmb, button#W0wltc' } : {}),
     ...(consentHost ? { 'Google / YouTube consent': 'form[action]' } : {}),
     ...(youtubeHost ? { YouTube: 'ytd-consent-bump-v2-lightbox, [role="dialog"]' } : {}),
@@ -409,7 +441,7 @@
       for (const [platform, selector] of Object.entries(platformPatterns)) {
         if (select(root, selector).length) platforms.add(platform);
       }
-      for (const button of select(root, directSelectors)) if (visible(button)) controls.add(button);
+      for (const button of directControls(root)) if (visible(button)) controls.add(button);
       for (const container of select(root, containerSelector)) {
         if (visible(container) && (container.matches(knownBannerSelector) || isGenericContainer(container))) containers.add(container);
       }
@@ -455,7 +487,7 @@
         diagnostics.scopes++;
         discover(scope);
         let clicked = false;
-        for (const button of select(scope, directSelectors)) {
+        for (const button of directControls(scope)) {
           if (clickReject(button)) { clicked = true; break; }
         }
         const containers = new Set(select(scope, knownBannerSelector));

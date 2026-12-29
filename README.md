@@ -1,13 +1,54 @@
 <div align="center">
-  <img src="assets/icon.svg" width="80" height="80" alt="CookieSweep icon">
+  <img src="assets/icon.svg" alt="CookieSweep icon" width="128" />
   <h1>CookieSweep</h1>
-  <p>Automatically reject optional cookies and handle recognized consent banners with Tampermonkey.</p>
-  <p><a href="#quick-start">Quick start</a> · <a href="#behavior">Behavior</a> · <a href="#documentation">Documentation</a></p>
+  <p><strong>Cookie banners, swept away.</strong></p>
+  <p>A userscript that rejects optional cookies for you, in any browser with Tampermonkey.</p>
+  <p>
+    <img alt="Tampermonkey: userscript" src="https://img.shields.io/badge/Tampermonkey-userscript-00485b?style=flat-square" />
+    <img alt="JavaScript: no dependencies" src="https://img.shields.io/badge/JavaScript-no%20dependencies-b8960c?style=flat-square" />
+    <img alt="banner languages: 20" src="https://img.shields.io/badge/banner%20languages-20-2b8a66?style=flat-square" />
+    <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-8b5cf6?style=flat-square" /></a>
+  </p>
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#details">Details</a> ·
+    <a href="#documentation">Documentation</a> ·
+    <a href="#license">License</a>
+  </p>
 </div>
 
 ---
 
-## At a glance
+## Features
+
+| Feature | What it does |
+| --- | --- |
+| 🍪 **Rejects, never accepts** | Never intentionally clicks an acceptance button |
+| 🧠 **Knows the big platforms** | OneTrust, Cookiebot, Didomi, Usercentrics, TrustArc, and more |
+| 🌍 **20 languages** | Recognizes rejection buttons across languages |
+| ⚡ **Handles dynamic pages** | Follows page changes and open shadow roots; rests in hidden tabs |
+| 🎚️ **Control per site** | Exclude any hostname from the Tampermonkey menu |
+| 🩺 **Diagnostics** | See why a banner was missed |
+
+## Quick start
+
+Requires a browser with Tampermonkey installed and permitted to run on the target website.
+
+1. Open [cookiesweep.user.js](../../raw/main/cookiesweep.user.js). If Tampermonkey displays an installation screen, choose **Install**.
+2. Alternatively, choose **Create a new script** in Tampermonkey, replace the editor contents with [cookiesweep.user.js](cookiesweep.user.js), and save.
+3. Reload a website with a cookie banner. CookieSweep will try to click a recognized rejection button.
+
+Use the Tampermonkey menu to disable CookieSweep, exclude the current website, enable debug logging, or turn on visual fallback.
+
+On iPhone and iPad, enable the Tampermonkey Safari extension and allow it on the target website. See [iPhone and iPad](docs/USAGE.md#iphone-and-ipad).
+
+See [Usage](docs/USAGE.md) for settings, installation details, and troubleshooting.
+
+## Details
+
+<details>
+<summary><strong>Overview</strong></summary>
 
 CookieSweep is a userscript that looks for known cookie rejection buttons and clicks them automatically. Optional visual hiding is disabled by default.
 
@@ -20,25 +61,10 @@ CookieSweep is a userscript that looks for known cookie rejection buttons and cl
 
 Compatibility varies by website. See [Consent behavior](docs/CONSENT_BEHAVIOR.md) for known limitations.
 
-## Quick start
+</details>
 
-Requires a browser with Tampermonkey installed and permitted to run on the target website.
-
-1. Open [cookiesweep.user.js](https://raw.githubusercontent.com/nik-ant/CookieSweep/main/cookiesweep.user.js). If Tampermonkey displays an installation screen, choose **Install**.
-2. Alternatively, choose **Create a new script** in Tampermonkey, replace the editor contents with [cookiesweep.user.js](cookiesweep.user.js), and save.
-3. Reload a website with a cookie banner. CookieSweep will try to click a recognized rejection button.
-
-Use the Tampermonkey menu to disable CookieSweep, exclude the current website, enable debug logging, or turn on visual fallback.
-
-On iPhone and iPad, enable the Tampermonkey Safari extension and allow it on the target website. See [iPhone and iPad](docs/USAGE.md#iphone-and-ipad).
-
-See [Usage](docs/USAGE.md) for settings, installation details, and troubleshooting.
-
-## Updates
-
-Enable automatic updates in Tampermonkey to receive new releases. See [Automatic updates](docs/USAGE.md#automatic-updates) for details.
-
-## Behavior
+<details>
+<summary><strong>Behavior and limits</strong></summary>
 
 The script includes selectors for OneTrust, Cookiebot, Didomi, Complianz, Usercentrics, TrustArc, Osano, tarteaucitron, iubenda, and necessary-only CookieConsent controls, plus generic banner patterns. Site-specific rules cover Google Search, YouTube, and Bahn. A selector does not guarantee compatibility with every version or configuration of a consent platform.
 
@@ -48,7 +74,17 @@ Visual fallback can hide a recognized banner after six seconds if no rejection b
 
 Read [Consent behavior](docs/CONSENT_BEHAVIOR.md) for matching rules, timing, frame behavior, and limitations.
 
-## Development
+</details>
+
+<details>
+<summary><strong>Updates</strong></summary>
+
+Enable automatic updates in Tampermonkey to receive new releases. See [Automatic updates](docs/USAGE.md#automatic-updates) for details.
+
+</details>
+
+<details>
+<summary><strong>Development</strong></summary>
 
 The userscript has no build step or external runtime dependencies. With Node.js installed, check its JavaScript syntax from the repository root:
 
@@ -58,8 +94,14 @@ node --check cookiesweep.user.js
 
 This checks syntax only; it does not verify behavior on websites.
 
+</details>
+
 ## Documentation
 
 - [Usage](docs/USAGE.md) — installation, menu settings, and troubleshooting.
 - [Consent behavior](docs/CONSENT_BEHAVIOR.md) — rejection rules, dynamic content, frames, and limitations.
 - [Languages](docs/LANGUAGES.md) — supported rejection labels in 20 languages.
+
+## License
+
+Released under the [MIT License](LICENSE).

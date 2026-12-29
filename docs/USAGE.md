@@ -13,7 +13,7 @@ The script matches HTTP and HTTPS pages. It uses Tampermonkey's storage and menu
 
 Use Tampermonkey in Safari. Enable its Safari extension in device settings and allow access to the website you want it to process. Ensure CookieSweep is installed and enabled in Tampermonkey, then reload the page.
 
-This repository is public. Open the [installation link](https://raw.githubusercontent.com/nik-ant/CookieSweep/main/cookiesweep.user.js) in Safari and install or update CookieSweep in Tampermonkey. If the installer does not open, copy the complete file into the existing CookieSweep script editor and save. Install version 2.0.3 or later once to add the update URLs.
+Open the [installation link](../../../raw/main/cookiesweep.user.js) in Safari and install or update CookieSweep in Tampermonkey. If the installer does not open, copy the complete file into the existing CookieSweep script editor and save. Install version 2.0.3 or later once to add the update URLs.
 
 For YouTube, allow the extension on `www.youtube.com`, `m.youtube.com`, and `consent.youtube.com` when those hosts are used. For Google Search, allow the extension on both `www.google.com` and `consent.google.com` if Google redirects you to its consent page. Regional `.de` hosts have rules as well. If the script is listed as running but the banner remains, report the final hostname and visible button labels. Device testing is still needed; desktop syntax checks do not establish iOS compatibility.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CookieSweep
 // @namespace    cookiesweep.local
-// @version      2.5.0
+// @version      2.6.0
 // @author       CookieSweep contributors
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij4KICA8dGl0bGU+Q29va2llU3dlZXAg4oCUIHNtaWxpbmcgY29va2llPC90aXRsZT4KICA8cGF0aCBkPSJNNTUgMzJjMiA1LTEgOS00IDEyLTEgNS01IDgtMTAgOS00IDQtOSA0LTEzIDItNSAxLTEwLTEtMTItNS01LTItOC02LTgtMTEtMy00LTMtOSAwLTEzIDAtNSAzLTkgOC0xMSAyLTQgNy02IDEyLTUgNC0yIDktMiAxMyAxIDUgMCA5IDMgMTAgOCA0IDMgNiA4IDQgMTNaIiBmaWxsPSIjZDY5NzUwIiBzdHJva2U9IiM4NjUyMmUiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTUxIDI5YzIgNCAwIDgtMyAxMS0xIDUtNCA3LTkgOC0zIDMtNyA0LTExIDItNCAxLTgtMS0xMC00LTQtMi02LTUtNi05LTItNC0yLTggMS0xMSAwLTQgMy03IDctOSAyLTMgNi01IDEwLTQgNC0yIDgtMSAxMSAxIDQgMCA3IDMgOCA3IDMgMiA0IDUgMiA4WiIgZmlsbD0iI2Y1Y2I4MyIvPgogIDxnIGZpbGw9IiM4MTUwMzEiPgogICAgPHBhdGggZD0ibTIxIDE5IDQtMiAzIDMtMiA0LTUtMVoiLz4KICAgIDxwYXRoIGQ9Im0zOSAyMCA0LTIgMyAzLTIgNC00LTFaIi8+CiAgICA8cGF0aCBkPSJtMTUgMzEgNC0yIDIgNC0zIDMtNC0yWiIvPgogICAgPHBhdGggZD0ibTQzIDM5IDQtMiAzIDMtMiA0LTQtMVoiLz4KICAgIDxwYXRoIGQ9Im0yMiA0NCA0LTIgMyAzLTIgNC00LTFaIi8+CiAgPC9nPgogIDxnIGZpbGw9IiM0YzMwMjciPjxlbGxpcHNlIGN4PSIyNSIgY3k9IjMyIiByeD0iMi40IiByeT0iMy4yIi8+PGVsbGlwc2UgY3g9IjM5IiBjeT0iMzIiIHJ4PSIyLjQiIHJ5PSIzLjIiLz48L2c+CiAgPGcgZmlsbD0iI2ZmZjllOSI+PGNpcmNsZSBjeD0iMjUuNyIgY3k9IjMwLjkiIHI9Ii44Ii8+PGNpcmNsZSBjeD0iMzkuNyIgY3k9IjMwLjkiIHI9Ii44Ii8+PC9nPgogIDxnIGZpbGw9IiNlZDk4OTAiIG9wYWNpdHk9Ii44Ij48ZWxsaXBzZSBjeD0iMjEiIGN5PSIzNyIgcng9IjMuNiIgcnk9IjIiLz48ZWxsaXBzZSBjeD0iNDMiIGN5PSIzNyIgcng9IjMuNiIgcnk9IjIiLz48L2c+CiAgPHBhdGggZD0iTTI4IDM4cTQgNSA4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRjMzAyNyIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxnIGZpbGw9IiNmZmUzYWQiPjxjaXJjbGUgY3g9IjMyIiBjeT0iMTgiIHI9IjEuMyIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMjUiIHI9IjEiLz48Y2lyY2xlIGN4PSIzNCIgY3k9IjQ2IiByPSIxLjMiLz48L2c+Cjwvc3ZnPgo=
 // @description  Reject optional cookies; optionally hide recognized consent banners.
@@ -20,26 +20,35 @@
 (() => {
   'use strict';
 
-  const VERSION = '2.5.0';
-  const defaults = { enabled: true, visualFallback: false, debug: false, excluded: [] };
+  const VERSION = '2.6.0';
+  const defaults = { enabled: true, visualFallback: false, openSettings: false, debug: false, excluded: [] };
   const loadSettings = () => {
     const stored = GM_getValue('cookiesweep.settings', {});
     const loaded = { ...defaults, ...(stored && typeof stored === 'object' ? stored : {}) };
-    loaded.excluded = Array.isArray(loaded.excluded) ? loaded.excluded : [];
+    loaded.excluded = Array.isArray(loaded.excluded) ? loaded.excluded.filter(domain => typeof domain === 'string') : [];
     return loaded;
   };
   const settings = loadSettings();
   const host = location.hostname.toLowerCase();
-  const excluded = settings.excluded.includes(host);
   const topFrame = window === window.top;
-  const googleSearchHost = ['google.com', 'www.google.com', 'google.de', 'www.google.de'].includes(host);
-  const consentHost = ['consent.google.com', 'consent.google.de', 'consent.youtube.com'].includes(host);
+  // Not every browser exposes ancestorOrigins; without it a frame knows only its own hostname.
+  const topHost = topFrame ? host : (() => {
+    try { return new URL(Array.from(location.ancestorOrigins).at(-1)).hostname.toLowerCase(); } catch { return undefined; }
+  })();
+  const siteOf = hostname => hostname.replace(/^www\./u, '');
+  const covers = (domain, hostname) => hostname === siteOf(domain) || hostname.endsWith(`.${siteOf(domain)}`);
+  const excludedBy = settings.excluded.find(domain => covers(domain, host) || (topHost && covers(domain, topHost)));
+  const excluded = excludedBy !== undefined;
+  // google.com, google.fr, google.co.uk, google.com.br, and so on.
+  const googleDomain = 'google\\.(?:com|cat|[a-z]{2}|com?\\.[a-z]{2})';
+  const googleSearchHost = new RegExp(`^(?:www\\.)?${googleDomain}$`, 'u').test(host);
+  const consentHost = host === 'consent.youtube.com' || new RegExp(`^consent\\.${googleDomain}$`, 'u').test(host);
   const youtubeHost = ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(host);
   const bahnHost = host === 'bahn.de' || host.endsWith('.bahn.de');
   const diagnostics = {
     scans: 0, scopes: 0, discoveries: 0, clicks: 0, hidden: 0, errors: 0,
     lastScan: 0, candidates: 0, unmatched: 0, blocked: 0, guarded: 0, roots: 0,
-    state: !settings.enabled ? 'Disabled' : excluded ? 'Excluded hostname' : 'Starting',
+    state: !settings.enabled ? 'Disabled' : excluded ? `Excluded by ${excludedBy}` : 'Starting',
     outcomes: [], platforms: [],
   };
   let inspectDiagnostics = () => {};
@@ -52,6 +61,12 @@
   };
   // Invert the value shown in this page's menu, not a newer value from another tab.
   const toggle = key => updateSettings(() => ({ [key]: !settings[key] }));
+  // Frames of one page run separate script instances. They share only when the user or the script last acted on this site.
+  const readShared = () => {
+    const shared = GM_getValue('cookiesweep.frames', null);
+    return topHost && shared && typeof shared === 'object' && shared.host === topHost ? shared : {};
+  };
+  const share = change => { if (topHost) GM_setValue('cookiesweep.frames', { ...readShared(), host: topHost, ...change }); };
   const log = (...args) => { if (settings.debug) console.debug('[CookieSweep]', ...args); };
 
   function showDiagnostics() {
@@ -75,7 +90,7 @@
     else if (document.hidden) lines.push('Processing pauses in a hidden tab. Return to the website.');
     else {
       if (!diagnostics.candidates) lines.push('No supported visible cookie container or rejection control found during this diagnostic check.');
-      if (diagnostics.unmatched) lines.push('A container has no recognized rejection label; a preferences dialog may be required.');
+      if (diagnostics.unmatched) lines.push(`A container has no recognized rejection label; a preferences dialog may be required.${settings.openSettings ? '' : ' “Refuse through settings” in the menu can handle OneTrust, Cookiebot, and CookieYes.'}`);
       if (diagnostics.blocked) lines.push('A rejection control is hidden, disabled, or has reached the retry limit.');
       if (diagnostics.guarded) lines.push('A known rejection control is labelled as acceptance or subscription, so it was not clicked.');
       if (diagnostics.outcomes.some(item => item.status === 'Still visible after click')) lines.push('A clicked control is still visible; the website may not have handled it.');
@@ -88,11 +103,12 @@
   if (topFrame) {
     GM_registerMenuCommand(`CookieSweep: ${settings.enabled ? 'ON' : 'OFF'}`, () => toggle('enabled'));
     GM_registerMenuCommand(`Visual fallback: ${settings.visualFallback ? 'ON' : 'OFF'}`, () => toggle('visualFallback'));
+    GM_registerMenuCommand(`Refuse through settings: ${settings.openSettings ? 'ON' : 'OFF'}`, () => toggle('openSettings'));
     GM_registerMenuCommand(`Debug: ${settings.debug ? 'ON' : 'OFF'}`, () => toggle('debug'));
     GM_registerMenuCommand('Diagnostics / Why is the banner still here?', showDiagnostics);
-    GM_registerMenuCommand(`${excluded ? 'Include' : 'Exclude'} ${host}`, () => updateSettings(latest => {
-      const others = latest.excluded.filter(domain => domain !== host);
-      return { excluded: excluded ? others : [...others, host] };
+    GM_registerMenuCommand(excluded ? `Include ${excludedBy}` : `Exclude ${siteOf(host)}`, () => updateSettings(latest => {
+      const others = latest.excluded.filter(domain => !covers(domain, host));
+      return { excluded: excluded ? others : [...others, siteOf(host)] };
     }));
     GM_registerMenuCommand('Clear excluded websites', () => updateSettings(() => ({ excluded: [] })));
   }
@@ -100,6 +116,7 @@
 
   const rejectSelectors = [
     '#onetrust-reject-all-handler', '#CybotCookiebotDialogBodyButtonDecline',
+    '#CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll',
     '#didomi-notice-disagree-button', '.cmplz-deny', '[data-testid="uc-deny-all-button"]',
     '[data-cookiebanner="reject_button"]', '#truste-consent-required', '.osano-cm-denyAll',
     '#tarteaucitronAllDenied2', '#tarteaucitronAllDenied', '[data-cc="deny"]',
@@ -193,6 +210,16 @@
     const style = getComputedStyle(el);
     return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
   };
+  // Stricter than visible(): also notices banners faded out through an ancestor or moved off the screen.
+  const onScreen = el => {
+    if (!visible(el) || !(el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true)) return false;
+    for (let ancestor = el; ancestor; ancestor = ancestor.parentElement || ancestor.getRootNode().host) {
+      if (getComputedStyle(ancestor).position !== 'fixed') continue;
+      const { top, bottom, left, right } = el.getBoundingClientRect();
+      return bottom > 0 && right > 0 && top < window.innerHeight && left < window.innerWidth;
+    }
+    return true;
+  };
   const buttonLabels = button => {
     const labels = [button.getAttribute('aria-label'), button.innerText, button.textContent, button.title];
     if (button.tagName === 'INPUT') labels.push(button.value);
@@ -283,10 +310,9 @@
   const showsControls = container => [container, container.shadowRoot].filter(Boolean)
     .flatMap(root => select(root, buttonSelector))
     .some(button => {
-      if (button.closest('#ot-sdk-btn-floating') || !visible(button)) return false;
+      if (button.closest('#ot-sdk-btn-floating') || !onScreen(button)) return false;
       const { width, height } = button.getBoundingClientRect();
-      return width > 0 && height > 0 &&
-        (button.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true);
+      return width > 0 && height > 0;
     });
 
   const observers = new Map();
@@ -317,12 +343,12 @@
     if (!active) return;
     const now = Date.now();
     for (const [button, item] of waiting) {
-      if (item.container && !visible(item.container)) {
+      if (item.container && !onScreen(item.container)) {
         const hidden = hiddenBanners.has(item.container);
         item.status = hidden ? 'Visually hidden; refusal unverified' : 'Banner no longer visible; refusal unverified';
         if (!hidden) rejected = true;
         waiting.delete(button);
-      } else if (!visible(button)) {
+      } else if (!onScreen(button)) {
         item.status = 'Rejection control no longer visible; refusal unverified';
         if (![...hiddenBanners.keys()].some(banner => banner.contains(button))) rejected = true;
         waiting.delete(button);
@@ -335,6 +361,12 @@
     if (waiting.size) outcomeTimer = setTimeout(verifyOutcomes, 500);
   };
   const clickReject = button => {
+    if (handsOff) return false;
+    // The user has just opened cookie settings on the main page; this frame may be showing them.
+    if (!topFrame && Date.now() - (readShared().clicked || 0) < 10000) {
+      standDown();
+      return false;
+    }
     diagnostics.candidates++;
     if (!visible(button) || button.disabled || button.getAttribute('aria-disabled') === 'true') {
       diagnostics.blocked++;
@@ -350,6 +382,8 @@
       diagnostics.blocked++;
       return false;
     }
+    // A retry is for lost clicks, not for a banner that is already closed.
+    if (prior.count && !onScreen(button)) return false;
     attempts.set(button, { count: prior.count + 1, time: Date.now() });
     const item = { label: rejectLabel(button) || 'Known rejection control', time: Date.now(), container: actionContainer(button), status: 'Rejection clicked; result pending' };
     diagnostics.outcomes.push(item);
@@ -361,6 +395,7 @@
       waiting.delete(oldest);
     }
     diagnostics.clicks++;
+    if (!topFrame) share({ rejected: Date.now() });
     log('Clicking reject', item.label);
     // Record before clicking: the site may synchronously remove the dialog.
     try { button.click(); } catch (error) {
@@ -374,13 +409,84 @@
     outcomeTimer = setTimeout(verifyOutcomes, 500);
     return true;
   };
+  // Optional: refuse through the settings panel when the banner itself offers no refusal.
+  const settingsFlows = [
+    {
+      name: 'OneTrust', banner: '#onetrust-banner-sdk', open: '#onetrust-pc-btn-handler', panel: '#onetrust-pc-sdk',
+      refuse: '.ot-pc-refuse-all-handler', toggles: 'input.category-switch-handler, input.cookie-subgroup-handler', save: '.save-preference-btn-handler',
+    },
+    {
+      name: 'Cookiebot', banner: '#CybotCookiebotDialog', open: '#CybotCookiebotDialogBodyLevelButtonCustomize, #CybotCookiebotDialogBodyButtonDetails', panel: '#CybotCookiebotDialog',
+      refuse: '#CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll', toggles: 'input[type="checkbox"][id^="CybotCookiebotDialogBodyLevelButton"], input.CybotCookiebotDialogBodyLevelButton',
+      save: '#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection',
+    },
+    {
+      name: 'CookieYes', banner: '.cky-consent-container', open: '[data-cky-tag="settings-button"]', panel: '.cky-modal, .cky-consent-bar-expand',
+      refuse: '[data-cky-tag="reject-button"]', toggles: 'input[type="checkbox"]', save: '[data-cky-tag="detail-save-button"]',
+    },
+  ];
+  // “Allow selection” is fine once everything optional is off; “Allow all” never is.
+  const everything = /(?:^|[^\p{L}])(?:all|alle|alles|allen|tout|tous|toutes|todo|todos|todas|tutti|tutto|tutte|все|всё|всі|wszystkie|wszystko|vše|všechny|všetko|alla|kaikki|tümünü|hepsini|toate|összes|όλα|όλων)(?:$|[^\p{L}])/iu;
+  const usable = button => onScreen(button) && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
+  let flowRunning = false;
+  let flowUsed = false;
+  const findSettingsFlow = () => settingsFlows.find(flow => {
+    const banner = document.querySelector(flow.banner);
+    if (!banner || !onScreen(banner) || Date.now() - (firstSeen.get(banner) ?? Date.now()) < 1500) return false;
+    const buttons = select(banner, buttonSelector).filter(usable);
+    // Leave subscription walls and banners with an ordinary refusal alone.
+    return buttons.some(button => button.matches(flow.open)) && !buttons.some(button => buttonLabels(button).some(label => paidStems.test(label))) &&
+      ![...directControls(banner), ...rejectButtons(banner)].some(button => usable(button) && !isUnwanted(button));
+  });
+  const refuseThroughSettings = async flow => {
+    flowRunning = flowUsed = true;
+    const item = { label: `${flow.name} settings`, status: 'Opened; result pending' };
+    diagnostics.outcomes.push(item);
+    const find = selector => [...document.querySelectorAll(flow.panel)].flatMap(panel => [...panel.querySelectorAll(selector)]);
+    const pauseFor = ms => new Promise(resolve => setTimeout(resolve, ms));
+    // Resolves to false on timeout, or when the tab is hidden or the user takes over.
+    const until = async (check, timeout = 5000) => {
+      for (const end = Date.now() + timeout; active && Date.now() < end; await pauseFor(100)) if (check()) return true;
+      return false;
+    };
+    try {
+      [...document.querySelector(flow.banner).querySelectorAll(flow.open)].find(usable).click();
+      const refusal = () => find(flow.refuse).find(button => usable(button) && !isUnwanted(button));
+      const save = () => find(flow.save).find(usable);
+      if (!await until(() => refusal() || save())) { item.status = 'Settings did not open; nothing saved'; return; }
+      await pauseFor(400);
+      if (!active) { item.status = 'Interrupted; nothing saved'; return; }
+      let button = refusal();
+      if (!button) {
+        const optional = () => find(flow.toggles).filter(toggle => toggle.checked && !toggle.disabled);
+        for (const toggle of optional()) if (toggle.checked) toggle.click();
+        await pauseFor(400);
+        button = save();
+        const label = button && buttonLabels(button).find(text => everything.test(text) || paidStems.test(text));
+        if (!active || !button || label || optional().length) { item.status = 'Could not turn off every optional category; nothing saved'; return; }
+      }
+      diagnostics.clicks++;
+      button.click();
+      const closed = await until(() => ![...document.querySelectorAll(`${flow.banner}, ${flow.panel}`)].some(onScreen));
+      item.status = closed ? 'Refused through settings; refusal unverified' : 'Refused through settings; banner still visible';
+      if (closed) rejected = true;
+    } catch (error) {
+      diagnostics.errors++;
+      item.status = 'Settings failed';
+      log('Settings failed', error);
+    } finally {
+      flowRunning = false;
+      enqueue(document);
+      schedule();
+    }
+  };
   const clickTextReject = container => {
     const buttons = rejectButtons(container);
     if (!buttons.length) diagnostics.unmatched++;
     return buttons.some(clickReject);
   };
   const schedule = () => {
-    if (!active || scanTimer || running || !pending.size) return;
+    if (!active || scanTimer || running || flowRunning || !pending.size) return;
     scanTimer = setTimeout(scan, Math.max(150, (burst ? burstDelay : 500) - (Date.now() - lastScan)));
   };
   const relevantSelector = `${containerSelector},${directSelectors}`;
@@ -527,7 +633,7 @@
   };
   function scan() {
     scanTimer = undefined;
-    if (!active) return;
+    if (!active || flowRunning) return;
     running = true;
     lastScan = Date.now();
     diagnostics.lastScan = lastScan;
@@ -559,7 +665,7 @@
           const age = Date.now() - firstSeen.get(container);
           if (age < 9000) nextRetry = Math.min(nextRetry, 3000);
           // Only known vendor containers can be hidden, never heuristic or site dialogs.
-          if (settings.visualFallback && !rejected && container.nodeType === 1 && container.matches(bannerSelectors.join(',')) &&
+          if (active && settings.visualFallback && !rejected && container.nodeType === 1 && container.matches(bannerSelectors.join(',')) &&
               container !== document.body && container !== document.documentElement && !clicked && age >= 6000 && showsControls(container)) {
             hiddenBanners.set(container, [container.style.getPropertyValue('display'), container.style.getPropertyPriority('display')]);
             container.style.setProperty('display', 'none', 'important');
@@ -570,7 +676,9 @@
           }
         }
       }
-      diagnostics.state = 'Watching page changes';
+      if (active) diagnostics.state = 'Watching page changes';
+      const flow = active && settings.openSettings && !rejected && !flowUsed && !waiting.size && findSettingsFlow();
+      if (flow) refuseThroughSettings(flow);
     } catch (error) {
       diagnostics.errors++;
       diagnostics.state = 'Scan error; see debug console';
@@ -608,6 +716,20 @@
     if (waiting.size) outcomeTimer = setTimeout(verifyOutcomes, 500);
   };
   // Once the user takes over cookie choices, leave every dialog on this page to them.
+  function standDown() {
+    if (handsOff) return;
+    handsOff = true;
+    for (const item of waiting.values()) item.status = 'Result no longer tracked';
+    waiting.clear();
+    pause('Stopped: you are managing cookie settings');
+    for (const [banner, [display, priority]] of hiddenBanners) {
+      if (display) banner.style.setProperty('display', display, priority);
+      else banner.style.removeProperty('display');
+    }
+    hiddenBanners.clear();
+  }
+  // A click made before this page loaded says nothing about its frames.
+  if (topFrame && readShared().clicked && readShared().clicked < performance.timeOrigin) share({ clicked: 0 });
   const onUserClick = event => {
     if (!event.isTrusted) return;
     const path = event.composedPath().filter(node => node.nodeType === 1);
@@ -622,17 +744,11 @@
     const named = (button || text.length <= 80) && (consentNames.test(name) || cookieWords.test(name));
     const cookieControl = named || Boolean(actionContainer(control));
     // After a refusal, a dialog opened by any click is the user's own, whatever its button is called.
-    if (!cookieControl && !rejected) return;
-    handsOff = true;
-    window.removeEventListener('click', onUserClick, true);
-    for (const item of waiting.values()) item.status = 'Result no longer tracked';
-    waiting.clear();
-    pause('Stopped: you are managing cookie settings');
-    for (const [banner, [display, priority]] of hiddenBanners) {
-      if (display) banner.style.setProperty('display', display, priority);
-      else banner.style.removeProperty('display');
-    }
-    hiddenBanners.clear();
+    const refused = rejected || readShared().rejected > performance.timeOrigin;
+    if (!cookieControl && !refused && !handsOff) return;
+    // Repeat after standing down too: a later click may open settings in a new frame.
+    share({ clicked: Date.now() });
+    standDown();
   };
   window.addEventListener('click', onUserClick, true);
   window.addEventListener('pagehide', () => { if (!handsOff) pause('Page suspended'); });

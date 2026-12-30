@@ -144,7 +144,7 @@ page('keeps changes saved by another tab', '', {}, async tab => {
     menu['Exclude 127.0.0.1']();
     return [toggled, structuredClone(store)];
   })()`);
-  assert.deepEqual(result[0], { enabled: true, visualFallback: true, debug: true, excluded: ['a.example'] });
+  assert.deepEqual(result[0], { enabled: true, visualFallback: true, openSettings: false, debug: true, excluded: ['a.example'] });
   assert.deepEqual(result[1].excluded, ['a.example', '127.0.0.1']);
 });
 
@@ -259,7 +259,137 @@ page('leaves No thanks alone in a newsletter dialog', `<div role="dialog">Get ou
   assert.deepEqual(await tab.hits(), []);
 });
 
+// Google domains
+for (const [url, body] of [
+  ['https://www.google.fr/', `<button id="W0wltc" onclick="hit('reject')">Nope</button>`],
+  ['https://www.google.com.br/', `<button id="W0wltc" onclick="hit('reject')">Nope</button>`],
+  ['https://consent.google.co.uk/', `<form action="/save"><button type="button" jsname="tWT92d" onclick="hit('reject')">Nope</button></form>`],
+]) {
+  page(`rejects on ${url}`, body, { url }, async tab => { assert.ok(await tab.until('hits.length')); });
+}
+page('does not apply Google rules to a lookalike host', `<button id="W0wltc" onclick="hit(1)">Nope</button>`, { url: 'https://www.google.example.com/' }, async tab => {
+  await sleep(1200);
+  assert.deepEqual(await tab.hits(), []);
+});
+
+// Banners that stay in the layout after closing
+for (const [name, style] of [['fades out', 'opacity: 0'], ['slides off the screen', 'transform: translateY(100%)']]) {
+  page(`treats a banner that ${name} as closed`, `<button id="open" onclick="prefs.style.display = 'block'">Your choices</button>
+    <div id="wrap" style="position:fixed; bottom:0; width:100%"><div id="cookie-banner">We use cookies
+      <button onclick="hit('reject'); wrap.style.cssText += ';${style}'">Reject all</button></div></div>
+    <div id="prefs" role="dialog" style="display:none">Cookie preferences <button onclick="hit('auto')">Reject all</button></div>`, {}, async tab => {
+    await sleep(4500);
+    assert.deepEqual(await tab.hits(), ['reject']);
+    await tab.click('#open');
+    await sleep(1200);
+    assert.deepEqual(await tab.hits(), ['reject']);
+  });
+}
+
+// Exclusions
+const simpleBanner = `<div id="cookie-banner"><button onclick="hit('reject')">Reject all</button></div>`;
+page('an exclusion covers subdomains, including older entries with www', simpleBanner,
+  { url: 'https://shop.example.com/', settings: { excluded: ['www.example.com'] } }, async tab => {
+    await sleep(1000);
+    assert.deepEqual(await tab.hits(), []);
+    assert.deepEqual(await tab.run(`menu['Include www.example.com'](), store.excluded`), []);
+  });
+page('an exclusion does not cover a different domain with the same ending', simpleBanner,
+  { url: 'https://notexample.com/', settings: { excluded: ['example.com'] } }, async tab => { assert.ok(await tab.until('hits.length')); });
+page('excluding a www page excludes the whole site', '', { url: 'https://www.example.com/' }, async tab => {
+  assert.deepEqual(await tab.run(`menu['Exclude example.com'](), store.excluded`), ['example.com']);
+});
+page('an exclusion covers frames from other hosts', `<iframe src="OTHER_FRAME_URL"></iframe>`,
+  { frame: simpleBanner, settings: { excluded: ['127.0.0.1'] } }, async tab => {
+    await sleep(1500);
+    assert.deepEqual(await tab.hits(), []);
+  });
+
+// Frames
+page('rejects in a frame from another host', `<iframe src="OTHER_FRAME_URL"></iframe>`, { frame: simpleBanner }, async tab => {
+  assert.ok(await tab.until('hits.length'));
+});
+const openFrame = `onclick="document.body.insertAdjacentHTML('beforeend', '<iframe src=FRAME_URL></iframe>')"`;
+page('leaves settings opened by the user in a frame alone', `<button id="open" ${openFrame}>Cookie settings</button>`, { frame: simpleBanner }, async tab => {
+  await sleep(700);
+  await tab.click('#open');
+  await sleep(1800);
+  assert.deepEqual(await tab.hits(), []);
+});
+page('leaves a frame opened after a refusal in another frame alone', `<button id="open" ${openFrame}>Your choices</button><br><iframe id="first" src="FRAME_URL"></iframe>`,
+  { frame: simpleBanner }, async tab => {
+    assert.ok(await tab.until('hits.length'));
+    await tab.run('first.remove()');
+    await tab.click('#open');
+    await sleep(1800);
+    assert.deepEqual(await tab.hits(), ['reject']);
+  });
+
+// Refusal through settings
+const settingsBanner = ({ save = 'Confirm my choices', refuse = '', stuck = false, extra = '' } = {}) => `<div id="onetrust-consent-sdk">
+  <div id="onetrust-banner-sdk">We use cookies ${extra}<button onclick="hit('accept')">Accept all</button>
+    <button id="onetrust-pc-btn-handler" onclick="hit('open'); setTimeout(() => { document.querySelector('#onetrust-pc-sdk').style.display = 'block'; }, 300)">Manage</button></div>
+  <div id="onetrust-pc-sdk" role="dialog" style="display:none">
+    <input type="checkbox" class="category-switch-handler" checked disabled id="needed">
+    <input type="checkbox" class="category-switch-handler" checked id="ads" ${stuck ? 'onclick="return false"' : ''}>
+    <input type="checkbox" class="cookie-subgroup-handler" id="stats">${refuse}
+    <button class="save-preference-btn-handler" onclick="hit('save ' + [needed.checked, ads.checked, stats.checked]);
+      document.querySelector('#onetrust-consent-sdk').style.display = 'none'">${save}</button></div></div>`;
+const openSettings = { settings: { openSettings: true } };
+page('does not open settings by default', settingsBanner(), {}, async tab => {
+  await sleep(5000);
+  assert.deepEqual(await tab.hits(), []);
+});
+page('turns optional categories off and saves', settingsBanner(), openSettings, async tab => {
+  assert.ok(await tab.until('hits.length === 2', 8000));
+  assert.deepEqual(await tab.hits(), ['open', 'save true,false,false']);
+  await sleep(700);
+  await tab.run(`menu['Diagnostics / Why is the banner still here?']()`);
+  assert.match(await tab.run('report'), /OneTrust settings: Refused through settings; refusal unverified/u);
+});
+page('prefers a refusal button inside settings', settingsBanner({ refuse: `<button class="ot-pc-refuse-all-handler" onclick="hit('refuse')">Nope</button>` }), openSettings, async tab => {
+  assert.ok(await tab.until('hits.length === 2', 8000));
+  assert.deepEqual(await tab.hits(), ['open', 'refuse']);
+});
+for (const [name, options] of [['a category cannot be turned off', { stuck: true }], ['the save button accepts everything', { save: 'Allow all' }]]) {
+  page(`saves nothing if ${name}`, settingsBanner(options), openSettings, async tab => {
+    assert.ok(await tab.until('hits.length', 8000));
+    await sleep(2500);
+    assert.deepEqual(await tab.hits(), ['open']);
+  });
+}
+for (const [name, extra, expected] of [
+  ['the banner offers a refusal', `<button onclick="hit('reject')">Reject all</button>`, 'reject'],
+  ['the banner is a subscription wall', `<button onclick="hit('subscribe')">Subscribe</button>`, undefined],
+]) {
+  page(`does not open settings if ${name}`, settingsBanner({ extra }), openSettings, async tab => {
+    await sleep(5000);
+    assert.deepEqual([...new Set(await tab.hits())], expected ? [expected] : []);
+  });
+}
+page('stops in settings when the user takes over', settingsBanner().replace('}, 300)', '}, 1500)'), openSettings, async tab => {
+  assert.ok(await tab.until('hits.length', 8000));
+  await tab.click('#onetrust-banner-sdk');
+  await sleep(3000);
+  assert.deepEqual(await tab.hits(), ['open']);
+});
+page('refuses through Cookiebot settings', `<div id="CybotCookiebotDialog">${accept}
+  <button id="CybotCookiebotDialogBodyLevelButtonCustomize" onclick="hit('open'); more.style.display = 'block'">Customize</button>
+  <div id="more" style="display:none"><input type="checkbox" class="CybotCookiebotDialogBodyLevelButton" id="stats" checked>
+  <button id="CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection" onclick="hit('save ' + stats.checked); this.closest('#CybotCookiebotDialog').remove()">Allow selection</button></div></div>`,
+openSettings, async tab => {
+  assert.ok(await tab.until('hits.length === 2', 8000));
+  assert.deepEqual(await tab.hits(), ['open', 'save false']);
+});
+page('refuses through CookieYes settings', `<div class="cky-consent-container">${accept}<button data-cky-tag="settings-button" onclick="hit('open'); modal.style.display = 'block'">Customise</button></div>
+  <div class="cky-modal" id="modal" style="display:none"><input type="checkbox" id="stats" checked>
+  <button data-cky-tag="detail-save-button" onclick="hit('save ' + stats.checked); modal.remove(); document.querySelector('.cky-consent-container').remove()">Save My Preferences</button></div>`,
+openSettings, async tab => {
+  assert.ok(await tab.until('hits.length === 2', 8000));
+  assert.deepEqual(await tab.hits(), ['open', 'save false']);
+});
+
 // Most of the time is spent waiting for page timers, so run several tabs side by side.
-describe('CookieSweep', { concurrency: 6 }, () => {
+describe('CookieSweep', { concurrency: 10 }, () => {
   for (const [name, run] of cases) test(name, run);
 });

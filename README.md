@@ -28,7 +28,7 @@
 | 🧠 **Knows the big platforms** | OneTrust, Cookiebot, Usercentrics, Sourcepoint, Quantcast, CookieYes, and more |
 | 🌍 **20 languages** | Recognizes rejection buttons across languages |
 | ⚡ **Handles dynamic pages** | Follows page changes and open shadow roots; rests in hidden tabs |
-| 🎚️ **Control per site** | Exclude any hostname from the Tampermonkey menu |
+| 🎚️ **Control per site** | Exclude any website from the Tampermonkey menu |
 | 🩺 **Diagnostics** | See why a banner was missed |
 
 ## Quick start
@@ -56,7 +56,8 @@ CookieSweep is a userscript that looks for known cookie rejection buttons and cl
 - **Recognize 20 languages:** including English, German, Ukrainian, Polish, Dutch, Portuguese, and Turkish. See [Languages](docs/LANGUAGES.md).
 - **Handle dynamic pages:** inspect changed subtrees, discover open shadow roots, and pause in hidden tabs.
 - **Understand missed banners:** open diagnostics to inspect recognized platforms, blocked controls, and recent outcomes.
-- **Control each site:** exclude individual hostnames through the Tampermonkey menu.
+- **Refuse through settings:** optionally open OneTrust, Cookiebot, or CookieYes settings when a banner has no rejection button.
+- **Control each site:** exclude individual websites through the Tampermonkey menu.
 - **Keep your preferences:** save enabled state, visual fallback, debugging, and exclusions between browser sessions.
 
 Compatibility varies by website. See [Consent behavior](docs/CONSENT_BEHAVIOR.md) for known limitations.

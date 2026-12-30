@@ -15,7 +15,7 @@ Use Tampermonkey in Safari. Enable its Safari extension in device settings and a
 
 Open the [installation link](../../../raw/main/cookiesweep.user.js) in Safari and install or update CookieSweep in Tampermonkey. If the installer does not open, copy the complete file into the existing CookieSweep script editor and save. Install version 2.0.3 or later once to add the update URLs.
 
-For YouTube, allow the extension on `www.youtube.com`, `m.youtube.com`, and `consent.youtube.com` when those hosts are used. For Google Search, allow the extension on both `www.google.com` and `consent.google.com` if Google redirects you to its consent page. Regional `.de` hosts have rules as well. If the script is listed as running but the banner remains, report the final hostname and visible button labels. Device testing is still needed; desktop syntax checks do not establish iOS compatibility.
+For YouTube, allow the extension on `www.youtube.com`, `m.youtube.com`, and `consent.youtube.com` when those hosts are used. For Google Search, allow the extension on both `www.google.com` and `consent.google.com` if Google redirects you to its consent page. The same applies to Google's country domains. If the script is listed as running but the banner remains, report the final hostname and visible button labels. Device testing is still needed; desktop syntax checks do not establish iOS compatibility.
 
 ## Automatic updates
 
@@ -27,7 +27,7 @@ CookieSweep uses `@updateURL` and `@downloadURL` pointing to its public script f
 
 Older manually installed copies have no explicit update URLs, so they need this one-time update. Checking the repository in a browser does not update the installed script. iOS may defer background activity; updates are not guaranteed to arrive immediately after a push.
 
-For maintainers: increment `@version` in `cookiesweep.user.js` for each release and push it to `main`. Every newer version on `main` becomes available to installed copies; do not commit an unfinished release with a higher version.
+For maintainers: increment `@version` in `cookiesweep.user.js` for each release and merge it into `main` through a pull request. The `test` check must pass; it also fails if the script changed without a higher version. Every newer version on `main` becomes available to installed copies; do not commit an unfinished release with a higher version.
 
 ## Menu settings
 
@@ -35,12 +35,13 @@ Open Tampermonkey's menu on the current page:
 
 - **CookieSweep: ON / OFF** toggles processing globally.
 - **Visual fallback: ON / OFF** toggles visual hiding of recognized banners. Off by default. Hiding is separate from rejecting consent.
+- **Refuse through settings: ON / OFF** lets the script open cookie settings, switch optional categories off, and save, when a OneTrust, Cookiebot, or CookieYes banner has no rejection button. Off by default. See [Consent behavior](CONSENT_BEHAVIOR.md#refusing-through-settings).
 - **Debug: ON / OFF** toggles messages prefixed with `[CookieSweep]` in the browser's developer console.
 - **Diagnostics / Why is the banner still here?** shows detected platforms, visible containers, matching problems, scan counts, and recent action outcomes in a dialog.
-- **Exclude / Include hostname** toggles processing for the exact current hostname.
+- **Exclude / Include website** toggles processing for the current website, including its subdomains.
 - **Clear excluded websites** removes all saved hostname exclusions.
 
-Settings commands save preferences and reload the current page. Diagnostics only inspects the current page and displays a report; it does not reload, click consent controls, or upload data. Settings persist between browser sessions. An exclusion for `example.com` does not exclude `www.example.com` or other subdomains. A frame uses its own hostname and checks that hostname against the same saved exclusions. A top-level page exclusion therefore does not automatically exclude frames hosted on other domains.
+Settings commands save preferences and reload the current page. Diagnostics only inspects the current page and displays a report; it does not reload, click consent controls, or upload data. Settings persist between browser sessions. An exclusion for `example.com` also covers `www.example.com` and other subdomains, and frames shown on those pages where the browser tells a frame which page contains it. Excluding `shop.example.com` does not affect `example.com`. Exclusions saved by older versions as `www.example.com` now cover the whole website.
 
 Menu commands appear only in the top-level page. Reload other open tabs after changing settings to make them use the new values. Changing a setting in a tab that was not reloaded keeps changes saved by other tabs.
 
@@ -56,7 +57,7 @@ The report keeps at most 20 recent outcomes in memory and shows the latest five.
 
 If a banner stays visible, check that the script is enabled, the hostname is not excluded, and Tampermonkey is allowed to run on the page. Open diagnostics to inspect the current state. Enable debug logging and reload if you need more detail in the developer console.
 
-Some sites use unsupported containers, closed shadow roots, or multi-step consent dialogs. CookieSweep does not navigate those dialogs. A selector may also stop working when a consent platform changes its markup.
+Some sites use unsupported containers, closed shadow roots, or multi-step consent dialogs. For OneTrust, Cookiebot, and CookieYes you can turn on **Refuse through settings**. A selector may also stop working when a consent platform changes its markup.
 
 If visual fallback hides a banner while the page remains dimmed or scrolling stays locked, turn visual fallback off and reload. The script leaves arbitrary overlays and scroll locks untouched because they may belong to another dialog.
 

@@ -6,7 +6,7 @@ CookieSweep first checks known rejection selectors. It then checks exact rejecti
 
 Multilingual labels in the source code are website-matching data. They are intentionally retained even though project documentation, comments, and menu commands are in English.
 
-Controls must be visible, enabled, and outside an inert ancestor. Each control can be clicked at most twice, with at least three seconds between attempts. These checks reduce repeated clicks; they do not prove that the website saved a refusal. After clicking, CookieSweep checks whether the banner or control disappears. If the control remains visible after three seconds, another attempt may be scheduled within the same two-click limit. The result is recorded in diagnostics, without reading consent cookies.
+Controls must be visible, enabled, and outside an inert ancestor. Each control can be clicked at most twice, with at least three seconds between attempts. These checks reduce repeated clicks; they do not prove that the website saved a refusal. After clicking, CookieSweep checks whether the banner or control disappears, fades out, or moves off the screen. If the control remains visible after three seconds, another attempt may be scheduled within the same two-click limit. The result is recorded in diagnostics, without reading consent cookies.
 
 ## Protection from acceptance and subscription buttons
 
@@ -16,7 +16,7 @@ The word lists were checked against the labelled button texts published by [Duck
 
 ## Additional cookie dialogs
 
-Visible dialogs mentioning cookies can be matched without a vendor-specific selector. Elements with cookie or consent IDs are considered only when they are floating, modal, or have a banner-like ID; large page containers are excluded. Generic matches are used only to click an exact rejection label and are never visually hidden. They do not open preference panels or change toggles.
+Visible dialogs mentioning cookies can be matched without a vendor-specific selector. Elements with cookie or consent IDs are considered only when they are floating, modal, or have a banner-like ID; large page containers are excluded. Generic matches are used only to click an exact rejection label and are never visually hidden. They do not open preference panels or change toggles; see [Refusing through settings](#refusing-through-settings).
 
 Short labels such as “Reject”, “Decline”, “Ablehnen”, “Refuser”, or “Rechazar” are also common in invitations, calls, and terms. In a dialog without a known selector they are clicked only if the dialog's ID or class refers to cookies, consent, or GDPR, or its text (up to 3,000 characters) says that cookies are used or stored.
 
@@ -24,9 +24,17 @@ Short labels such as “Reject”, “Decline”, “Ablehnen”, “Refuser”,
 
 CookieSweep stops on the current page when you click a cookie-related control, such as “Cookie settings”, or anything inside a cookie dialog. After its rejection click makes a banner or control disappear, your next click anywhere also stops it, because settings buttons are not always recognizable by name. A banner hidden by visual fallback is shown again when processing stops. Reload the page to resume.
 
-Only clicks in the same document are seen. If a website opens its settings in a frame or on a separate consent page, the script running there cannot tell that you opened them.
+Frames of the page learn about such a click through Tampermonkey's storage, so settings opened in a frame within 10 seconds are left alone too. The script stores the page's hostname and the times of your last cookie-related click and of its own last rejection in a frame; nothing else is recorded. This requires a browser that tells a frame which page contains it. Settings opened on a separate consent page are still treated as an ordinary banner.
 
 Additional direct rules recognize iubenda rejection buttons and CookieConsent's `data-cc="accept-necessary"` action. Their implementations can still vary between websites.
+
+## Refusing through settings
+
+Some banners offer only “Accept” and “Settings”. If you turn on **Refuse through settings** in the menu, CookieSweep can handle such banners from OneTrust, Cookiebot, and CookieYes. The option is off by default.
+
+It waits until the banner has been visible for at least 1.5 seconds without a usable rejection control, then opens the settings. If they contain a rejection button, it is clicked. Otherwise every optional category is switched off, and the choices are saved only after a check that none remains on. Nothing is saved if a category cannot be switched off, if the save button is labelled as accepting everything, or if you click in the banner meanwhile; the settings then stay open for you. Banners that offer a subscription are left alone. This is tried once per page.
+
+Individual vendors and OneTrust's separate “object to legitimate interest” buttons are not changed. The controls were compared with the rules of DuckDuckGo Autoconsent and Consent-O-Matic, and with live CookieYes markup, but the whole process has been run only on test pages.
 
 ## Consent platforms
 
@@ -48,7 +56,7 @@ The German desktop banners and their rejection controls were inspected in the br
 
 ## Google Search
 
-Version 2.0.1 adds rules for `google.com`, `www.google.com`, `google.de`, `www.google.de`, `consent.google.com`, and `consent.google.de`. It checks Search's `button#W0wltc` and, on standalone consent hosts, `form[action] button[jsname="tWT92d"]`. Exact rejection labels provide a fallback inside Google dialogs or the standalone consent page. Other regional Google domains are not covered by these site-specific rules.
+The rules cover Google Search and Google's consent page on all country domains, such as `www.google.fr` and `consent.google.co.uk`. It checks Search's `button#W0wltc` and, on standalone consent hosts, `form[action] button[jsname="tWT92d"]`. Exact rejection labels provide a fallback inside Google dialogs or the standalone consent page.
 
 Selector references: [uBlock Origin's Google consent rules](https://github.com/uBlockOrigin/uAssets/blob/master/filters/annoyances-cookies.txt). These rules do not change cookies directly or hide Google's consent page. A successful click must be handled by the site itself. Behavior on iOS and iPadOS still requires device testing.
 
@@ -74,9 +82,9 @@ Arbitrary overlays and page scroll locks remain unchanged. Reload the page with 
 
 - Full installed-script behavior has not been verified on physical iOS/iPadOS devices; browser checks of individual controls do not establish device compatibility.
 - Selectors and labels cover only a subset of consent implementations.
-- CookieSweep does not open settings or complete multi-step preference dialogs.
+- Multi-step preference dialogs are handled only for three platforms, and only if you turn that option on.
 - It does not block network requests, remove existing cookies, or set Global Privacy Control.
 - A site may ignore a click, change its markup, or use a selector for an unexpected action.
-- Exact hostname exclusions do not automatically cover subdomains or frames from other hosts.
+- In a browser that does not tell a frame which page contains it, an exclusion does not cover frames from other hosts.
 
 Return to the [project overview](../README.md).

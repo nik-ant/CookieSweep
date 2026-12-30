@@ -45,11 +45,12 @@ export async function launch(scriptPath) {
   const socket = new WebSocket(endpoint);
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
   const calls = new Map();
+  const events = new Map();
   let nextId = 0;
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     const call = calls.get(message.id);
-    if (!call) return;
+    if (!call) { events.get(message.sessionId)?.(message); return; }
     calls.delete(message.id);
     if (message.error) call.reject(new Error(message.error.message));
     else call.resolve(message.result);
@@ -59,15 +60,17 @@ export async function launch(scriptPath) {
     socket.send(JSON.stringify({ id: nextId, method, params, sessionId }));
   });
 
-  // Runs the userscript at the end of the page with stand-ins for the Tampermonkey API.
-  async function open(body, { lang = 'en', settings = {} } = {}) {
-    const path = `/${pages.size}`;
-    pages.set(path, `<!doctype html><html lang="${lang}"><meta charset="utf-8"><body>
+  // Frames use the storage and the hit list of the top page, as Tampermonkey shares storage between frames.
+  const html = (body, lang, settings) => `<!doctype html><html lang="${lang}"><meta charset="utf-8"><body>
       <script>
-        window.store = ${JSON.stringify(settings)}; window.menu = {}; window.hits = [];
-        window.hit = name => { hits.push(name); return false; };
-        window.GM_getValue = (key, fallback) => structuredClone(window.store ?? fallback);
-        window.GM_setValue = (key, value) => { window.store = structuredClone(value); };
+        const shared = (() => { try { return top.store && top; } catch { return undefined; } })() || window;
+        window.store ??= ${JSON.stringify(settings)}; window.other ??= {}; window.menu = {}; window.hits = [];
+        window.hit = name => { if (window === top) hits.push(name); else top.postMessage({ hit: name }, '*'); return false; };
+        if (window === top) addEventListener('message', event => { if (event.data?.hit) hits.push(event.data.hit); });
+        window.GM_getValue = (key, fallback) => structuredClone((key === 'cookiesweep.settings' ? shared.store : shared.other[key]) ?? fallback);
+        window.GM_setValue = (key, value) => {
+          if (key === 'cookiesweep.settings') shared.store = structuredClone(value); else shared.other[key] = structuredClone(value);
+        };
         window.GM_registerMenuCommand = (name, run) => { menu[name] = run; };
         window.alert = text => { window.report = text; };
         window.fullWalks = 0;
@@ -76,7 +79,19 @@ export async function launch(scriptPath) {
           if (selector === '*') window.fullWalks++;
           return query.call(this, selector);
         };
-      </script>${body}<script>${script}</script></body></html>`);
+      </script>${body}<script>${script}</script></body></html>`;
+
+  // Runs the userscript at the end of the page with stand-ins for the Tampermonkey API.
+  // `url` serves the page under a real address without contacting it; `frame` is served at FRAME_URL (same host)
+  // and OTHER_FRAME_URL (another host).
+  async function open(body, { lang = 'en', settings = {}, url, frame } = {}) {
+    const path = `/${pages.size}`;
+    const address = url || origin + path;
+    const framePath = `${path}-frame`;
+    const page = html(body.replaceAll('OTHER_FRAME_URL', `http://localhost:${server.address().port}${framePath}`)
+      .replaceAll('FRAME_URL', framePath), lang, settings);
+    pages.set(path, page);
+    if (frame) pages.set(framePath, html(frame, lang, settings));
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const run = async expression => {
@@ -93,8 +108,20 @@ export async function launch(scriptPath) {
       return false;
     };
     await send('Emulation.setFocusEmulationEnabled', { enabled: true }, sessionId);
-    await send('Page.navigate', { url: origin + path }, sessionId);
-    if (!await until(`location.pathname === '${path}' && document.readyState === 'complete'`, 10000)) throw new Error('Page did not load');
+    if (url) {
+      events.set(sessionId, ({ method, params }) => {
+        if (method !== 'Fetch.requestPaused') return;
+        const main = params.request.url === url;
+        send('Fetch.fulfillRequest', {
+          requestId: params.requestId, responseCode: main ? 200 : 404,
+          responseHeaders: [{ name: 'content-type', value: 'text/html; charset=utf-8' }],
+          body: main ? Buffer.from(page).toString('base64') : '',
+        }, sessionId);
+      });
+      await send('Fetch.enable', {}, sessionId);
+    }
+    await send('Page.navigate', { url: address }, sessionId);
+    if (!await until(`location.href === '${address}' && document.readyState === 'complete'`, 10000)) throw new Error('Page did not load');
     return {
       run, until,
       hits: () => run('hits'),

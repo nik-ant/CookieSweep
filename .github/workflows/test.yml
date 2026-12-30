@@ -14,9 +14,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The version check compares the script with the target branch.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: node --check cookiesweep.user.js
+      - run: node .github/check-version.mjs ${BASE_REF:+"origin/$BASE_REF"}
+        env:
+          BASE_REF: ${{ github.base_ref }}
       # Google Chrome is preinstalled on GitHub's Ubuntu runners.
       - run: node --test tests/cookiesweep.test.mjs
